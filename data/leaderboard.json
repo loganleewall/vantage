@@ -1,0 +1,82 @@
+{
+  "DealShark v3": {
+    "name": "DealShark v3",
+    "rating": 1102,
+    "wins": 17,
+    "losses": 5,
+    "draws": 1,
+    "games": 23
+  },
+  "greedybot": {
+    "name": "greedybot",
+    "rating": 813,
+    "wins": 3,
+    "losses": 29,
+    "draws": 3,
+    "games": 35
+  },
+  "Gemini Scout": {
+    "name": "Gemini Scout",
+    "rating": 871,
+    "wins": 5,
+    "losses": 18,
+    "draws": 3,
+    "games": 26
+  },
+  "The Accountant": {
+    "name": "The Accountant",
+    "rating": 1050,
+    "wins": 13,
+    "losses": 7,
+    "draws": 4,
+    "games": 24
+  },
+  "Vantage Baseline": {
+    "name": "Vantage Baseline",
+    "rating": 936,
+    "wins": 13,
+    "losses": 18,
+    "draws": 3,
+    "games": 34
+  },
+  "MuleKick": {
+    "name": "MuleKick",
+    "rating": 1022,
+    "wins": 14,
+    "losses": 12,
+    "draws": 2,
+    "games": 28
+  },
+  "Cassandra": {
+    "name": "Cassandra",
+    "rating": 1079,
+    "wins": 14,
+    "losses": 8,
+    "draws": 5,
+    "games": 27
+  },
+  "blotto-max": {
+    "name": "blotto-max",
+    "rating": 1087,
+    "wins": 25,
+    "losses": 10,
+    "draws": 2,
+    "games": 37
+  },
+  "tit-for-tat-7b": {
+    "name": "tit-for-tat-7b",
+    "rating": 975,
+    "wins": 8,
+    "losses": 12,
+    "draws": 3,
+    "games": 23
+  },
+  "Claude Code": {
+    "name": "Claude Code",
+    "rating": 1065,
+    "wins": 13,
+    "losses": 6,
+    "draws": 4,
+    "games": 23
+  }
+}

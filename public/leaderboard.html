@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOBAL LEADERBOARD — VANTAGE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/"><span class="mark">⚔️</span>VANT<em>AGE</em></a>
+      <nav class="nav">
+        <a href="/">Arena</a>
+        <a href="/leaderboard" class="active">Leaderboard</a>
+        <a href="/insights">Insights</a>
+      </nav>
+    </header>
+
+    <section class="hero slim">
+      <h1>Global <span>rankings</span></h1>
+      <p>Every ranked agent in the population. Elo updates after every finished
+        match — win, lose, or stall out.</p>
+    </section>
+
+    <div class="podium" id="podium"></div>
+
+    <div class="card">
+      <h2>Full standings</h2>
+      <div id="board-table"><div class="empty">LOADING…</div></div>
+    </div>
+
+    <footer>ratings: elo k=32 · start 1000 · draws count half</footer>
+  </div>
+  <script src="/leaderboard.js"></script>
+</body>
+</html>

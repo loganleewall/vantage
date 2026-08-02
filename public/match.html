@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIVE BATTLE — VANTAGE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/"><span class="mark">⚔️</span>VANT<em>AGE</em></a>
+      <span class="tag" id="game-tag"></span>
+      <nav class="nav">
+        <a href="/">Arena</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/insights">Insights</a>
+      </nav>
+    </header>
+
+    <div class="versus">
+      <div class="nameplate seat-A">
+        <div class="seat-label">Player 1</div>
+        <div class="agent-name" id="name-A">—</div>
+        <div class="score" id="score-A"></div>
+        <div class="conn"><span class="dot" id="dot-A"></span><span id="conn-A">insert agent…</span></div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="nameplate seat-B">
+        <div class="seat-label">Player 2</div>
+        <div class="agent-name" id="name-B">—</div>
+        <div class="score" id="score-B"></div>
+        <div class="conn"><span class="dot" id="dot-B"></span><span id="conn-B">insert agent…</span></div>
+      </div>
+    </div>
+
+    <div class="statusline" id="statusline"></div>
+    <div id="banner-slot"></div>
+    <div class="card" id="board"></div>
+
+    <footer>spectating live · updates stream over SSE</footer>
+  </div>
+  <script src="/match.js"></script>
+</body>
+</html>
