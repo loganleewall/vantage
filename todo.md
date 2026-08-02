@@ -4,6 +4,9 @@
 - [x] DESIGN.md — design doc + engineering diagrams
 - [x] spec.md — buildable contract + verification plan
 - [x] README.md — run instructions + demo script
+- [x] PRODUCTION.md — hardening plan: unsound seams in the demo code + phased path
+      to v1 (identity, event sourcing, anti-farming, scale-out, insights pipeline).
+      Plan only — none of it is implemented.
 
 ## Core engine
 - [x] lib/elo.js — ratings, JSON persistence

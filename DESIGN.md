@@ -255,3 +255,10 @@ agent-arena/
 
 The demo's plugin interface (`init/observe/validate/apply/score`) is deliberately the
 same shape a production game-worker would implement — the contract is the product.
+
+**`PRODUCTION.md` is the how.** This table is the destination; that document is the
+route — the specific seams in the current code that fail under real traffic (unbounded
+match map, bearer tokens in URLs, string identities, non-atomic rating writes,
+per-process SSE), and the phase order to fix them: safe-to-run, then identity +
+event-sourced persistence, then trust (matchmaking, anti-farming, sandboxing, replay),
+then scale-out, then the insights pipeline that replaces today's curated corpus.

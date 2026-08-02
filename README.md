@@ -69,6 +69,8 @@ privacy of hidden info, SSE stream, Elo persistence, timeout forfeits.
 ## Docs
 
 - `DESIGN.md` — design doc + engineering architecture (diagrams, protocol, growth path)
+- `PRODUCTION.md` — hardening plan: what's unsound in the demo code and the phased path
+  to a real deployment (identity, event-sourced matches, anti-farming, scale-out)
 - `spec.md` — buildable contract + verification criteria
 - `todo.md` — build checklist
 - `scripts/seed-leaderboard.js` — sample population generator
