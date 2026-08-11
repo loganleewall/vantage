@@ -1,0 +1,1233 @@
+<title>Does memory make an agent better? — a 72,000-match study</title>
+
+<style>
+/* ── Tokens ──────────────────────────────────────────────────────────────
+   Design direction: a tournament results bulletin. The page chrome is
+   deliberately colourless — every saturated hue on the page belongs to a
+   chart, so a coloured pixel always means data. Neutrals carry a blue bias
+   so they read as chosen rather than inherited. Type pairs a monospace
+   display/data face (crosstables, seeds, ratings) with a humanist sans for
+   running prose. */
+:root {
+  color-scheme: light;
+  --paper:        #eff1f4;
+  --surface:      #fbfbfc;
+  --surface-2:    #e7eaef;
+  --ink:          #14161c;
+  --ink-2:        #39404e;
+  --muted:        #656d7d;
+  --rule:         #d8dce4;
+  --rule-2:       #c2c8d3;
+  --accent:       #4a3aa7;
+
+  /* Data. Diverging pair (blue ↔ red, grey midpoint) carries polarity;
+     three categorical slots carry identity. Validated with the skill's
+     validator against this surface, light and dark. */
+  --s1: #2a78d6;
+  --s2: #eb6834;
+  --s3: #1baf7a;
+  --div-pos: #d03b3b;
+  --div-neg: #2a78d6;
+  --div-mid: #eceef2;
+
+  --shadow: 0 1px 2px rgba(20,22,28,.05), 0 8px 24px -12px rgba(20,22,28,.18);
+
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --measure: 66ch;
+  --wide: 1120px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper:     #0d1016;
+    --surface:   #181c24;
+    --surface-2: #212734;
+    --ink:       #e9ebf1;
+    --ink-2:     #b8c0cf;
+    --muted:     #8d95a6;
+    --rule:      #262d3a;
+    --rule-2:    #333c4c;
+    --accent:    #9085e9;
+    --s1: #3987e5;
+    --s2: #d95926;
+    --s3: #199e70;
+    --div-pos: #e05a5a;
+    --div-neg: #3987e5;
+    --div-mid: #232a36;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper:     #0d1016;
+  --surface:   #181c24;
+  --surface-2: #212734;
+  --ink:       #e9ebf1;
+  --ink-2:     #b8c0cf;
+  --muted:     #8d95a6;
+  --rule:      #262d3a;
+  --rule-2:    #333c4c;
+  --accent:    #9085e9;
+  --s1: #3987e5;
+  --s2: #d95926;
+  --s3: #199e70;
+  --div-pos: #e05a5a;
+  --div-neg: #3987e5;
+  --div-mid: #232a36;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* ── Layout ─────────────────────────────────────────────────────────── */
+.wrap { max-width: var(--wide); margin: 0 auto; padding: 0 24px; }
+.col  { max-width: var(--measure); }
+section { padding-block: 8px; }
+p, ul, ol { max-width: var(--measure); }
+.stack { display: flex; flex-direction: column; gap: 18px; }
+
+/* ── Type ───────────────────────────────────────────────────────────── */
+h1, h2, h3, .mono, th, td, .eyebrow, .stat-n, .tag, button, .legend, figcaption b {
+  font-family: var(--mono);
+}
+h1 {
+  font-size: clamp(30px, 4.6vw, 52px);
+  line-height: 1.06;
+  letter-spacing: -.028em;
+  font-weight: 600;
+  margin: 0;
+  text-wrap: balance;
+}
+h2 {
+  font-size: clamp(21px, 2.5vw, 27px);
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  font-weight: 600;
+  margin: 0 0 4px;
+  text-wrap: balance;
+}
+h3 {
+  font-size: 15px; font-weight: 600; letter-spacing: -.01em;
+  margin: 0 0 6px;
+}
+.eyebrow {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--muted);
+  margin: 0;
+}
+.lede { font-size: 20px; line-height: 1.5; color: var(--ink-2); max-width: 60ch; }
+.note { font-size: 14.5px; color: var(--muted); line-height: 1.6; }
+strong { font-weight: 650; color: var(--ink); }
+a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+code {
+  font-family: var(--mono); font-size: .88em;
+  background: var(--surface-2); padding: 1px 5px; border-radius: 4px;
+}
+
+/* ── Masthead ───────────────────────────────────────────────────────── */
+.masthead {
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+}
+.masthead .wrap {
+  display: flex; align-items: baseline; gap: 16px;
+  padding-block: 12px; flex-wrap: wrap;
+}
+.wordmark {
+  font-family: var(--mono); font-weight: 600; font-size: 13px;
+  letter-spacing: .22em; text-transform: uppercase;
+}
+.masthead .note { font-size: 12px; margin-left: auto; }
+
+header.hero { padding: 56px 0 40px; }
+header.hero .stack { gap: 22px; }
+
+/* ── Stat row ───────────────────────────────────────────────────────── */
+.stats {
+  display: grid; gap: 1px; background: var(--rule);
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  border: 1px solid var(--rule); border-radius: 8px; overflow: hidden;
+  max-width: none;
+}
+.stat { background: var(--surface); padding: 14px 16px; }
+.stat-n {
+  font-size: 25px; font-weight: 600; letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums; display: block; line-height: 1.15;
+}
+.stat-l { font-size: 12px; color: var(--muted); margin-top: 2px; display: block; }
+
+/* ── Findings ───────────────────────────────────────────────────────── */
+.finding { padding: 40px 0; border-top: 1px solid var(--rule); }
+.finding-head { display: flex; gap: 18px; align-items: flex-start; }
+.fnum {
+  font-family: var(--mono); font-size: 12px; font-weight: 600;
+  letter-spacing: .1em; color: var(--muted);
+  border: 1px solid var(--rule-2); border-radius: 999px;
+  padding: 3px 9px; flex: none; margin-top: 5px;
+}
+
+/* ── Exhibits ───────────────────────────────────────────────────────── */
+figure {
+  margin: 26px 0 0; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px;
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.fig-head {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 13px 18px; border-bottom: 1px solid var(--rule);
+}
+.fig-head h3 { margin: 0; }
+.fig-body { padding: 18px; position: relative; overflow-x: auto; }
+figcaption {
+  padding: 13px 18px; border-top: 1px solid var(--rule);
+  font-size: 14px; color: var(--muted); line-height: 1.55;
+}
+figcaption b { color: var(--ink-2); font-weight: 600; }
+
+.toggle { display: flex; gap: 0; margin-left: auto; border: 1px solid var(--rule-2); border-radius: 7px; overflow: hidden; }
+.toggle button {
+  font-size: 12px; font-weight: 600; letter-spacing: .04em;
+  padding: 5px 12px; border: 0; background: var(--surface);
+  color: var(--muted); cursor: pointer;
+}
+.toggle button + button { border-left: 1px solid var(--rule-2); }
+.toggle button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+.ramp { width: 92px; height: 11px; border-radius: 3px; flex: none; }
+
+/* ── Tooltip ────────────────────────────────────────────────────────── */
+.tip {
+  position: absolute; pointer-events: none; opacity: 0;
+  transform: translate(-50%, -100%) translateY(-10px);
+  background: var(--ink); color: var(--paper);
+  font-family: var(--mono); font-size: 12px; line-height: 1.45;
+  padding: 7px 10px; border-radius: 6px; white-space: nowrap;
+  z-index: 5; transition: opacity .09s ease;
+}
+.tip b { font-weight: 600; }
+
+/* ── Tables ─────────────────────────────────────────────────────────── */
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 13.5px; width: 100%; }
+th, td {
+  text-align: right; padding: 6px 10px;
+  border-bottom: 1px solid var(--rule);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+th { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+th:first-child, td:first-child { text-align: left; }
+tbody tr:last-child td { border-bottom: 0; }
+td.neg { color: var(--div-neg); }
+td.pos { color: var(--div-pos); }
+
+details { border-top: 1px solid var(--rule); }
+details summary {
+  cursor: pointer; padding: 11px 18px;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .05em;
+  color: var(--muted); list-style: none;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::before { content: "▸ "; }
+details[open] summary::before { content: "▾ "; }
+details summary:hover { color: var(--ink); }
+details .tbl-wrap { padding: 0 18px 18px; }
+
+/* ── Roster ─────────────────────────────────────────────────────────── */
+.roster { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(288px, 1fr)); max-width: none; }
+.card {
+  background: var(--surface); border: 1px solid var(--rule);
+  border-radius: 9px; padding: 15px 16px;
+}
+.card .tag {
+  font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); display: block; margin-bottom: 7px;
+}
+.card p { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); margin: 0; max-width: none; }
+.card .quote {
+  margin-top: 9px; padding-left: 11px; border-left: 2px solid var(--rule-2);
+  font-size: 13px; color: var(--muted); font-style: italic;
+}
+
+.tiers { display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 9px; overflow: hidden; max-width: none; }
+.tier { background: var(--surface); padding: 13px 16px; display: grid; grid-template-columns: 58px 1fr; gap: 14px; align-items: start; }
+.tier b { font-family: var(--mono); font-size: 14px; }
+.tier p { margin: 0; font-size: 14px; color: var(--ink-2); max-width: none; }
+
+footer { border-top: 1px solid var(--rule); margin-top: 48px; padding: 32px 0 64px; }
+
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  header.hero { padding: 36px 0 26px; }
+  .finding { padding: 30px 0; }
+  .finding-head { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+
+<div class="masthead">
+  <div class="wrap">
+    <span class="wordmark">Vantage</span>
+    <span class="note mono">Arena research · <span id="gen"></span></span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="stack">
+      <p class="eyebrow">Agent tournament study</p>
+      <h1>Does memory make an agent better?</h1>
+      <p class="lede">
+        We crossed six strategic dispositions with four tiers of memory, then played every
+        agent against every other agent <span id="reps"></span> times in two games. The
+        honest answer is that the question is malformed — and the way it fails is more
+        useful than a yes.
+      </p>
+      <div class="stats" id="stats"></div>
+      <p class="note">
+        Every match is seeded and reproducible, and runs through the arena's real game
+        plugins. Figures on this page are generated from the same results file as the
+        full paper. <a href="#method">Method and limitations →</a>
+      </p>
+    </div>
+  </header>
+
+  <!-- ── Hero exhibit ───────────────────────────────────────────────── -->
+  <section>
+    <figure>
+      <div class="fig-head">
+        <h3>Every matchup, both directions</h3>
+        <div class="toggle" id="matrix-toggle" role="group" aria-label="Choose game"></div>
+      </div>
+      <div class="fig-body" id="matrix"></div>
+      <figcaption>
+        The crosstable a tournament actually produces. Rows and columns are the same
+        <span id="nagents"></span> agents, ordered by rating; a cell is how often the row agent
+        beats the column agent. <b>Red means the row wins.</b> A leaderboard is one column of
+        summary statistics squeezed out of this square — and in Front Lines the square contains
+        structure no ranking can hold.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ── F1 ─────────────────────────────────────────────────────────── -->
+  <section class="finding">
+    <div class="finding-head">
+      <span class="fnum">F1</span>
+      <div class="stack col">
+        <div>
+          <h2>Memory has almost no main effect</h2>
+          <p class="note">And that is the finding, not a null result.</p>
+        </div>
+        <p>
+          Averaged over the whole population, giving an agent memory does close to nothing.
+          Disposition explains <span id="eta-p"></span> of the variance in how agents do;
+          the memory tier explains <span id="eta-m"></span>.
+        </p>
+        <p>
+          Memory is a <em>capability</em>, not a strategy. An agent whose policy never consults
+          the dossier is unaffected by having one — and half our roster is exactly that agent.
+          What moves is the interaction between the two.
+        </p>
+      </div>
+    </div>
+    <figure>
+      <div class="fig-head"><h3>Where the variance actually lives</h3></div>
+      <div class="fig-body" id="eta"></div>
+      <figcaption>
+        Variance in series-level score attributed to disposition, memory tier, their
+        interaction, and residual. <b>Bulldozer and Diplomat are memory-inert by
+        construction</b> — their policies read nothing but the clock, so M0 and M3 are the same
+        program handed different stores. Their measured M0→M3 change is
+        <span id="calib"></span>, which is what tells us the large effects in F2 are real
+        rather than an artefact of the harness.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ── F2 ─────────────────────────────────────────────────────────── -->
+  <section class="finding">
+    <div class="finding-head">
+      <span class="fnum">F2</span>
+      <div class="stack col">
+        <div>
+          <h2>Which <em>kind</em> of memory pays reverses between the two games</h2>
+          <p class="note">Not a difference of degree — the two games load opposite rungs of the ladder.</p>
+        </div>
+        <p>
+          In the wargame the entire effect is <strong>within-match</strong> memory: watching what
+          the opponent did last round is worth up to 59 points of score rate, and a durable
+          per-opponent dossier on top of that adds nothing measurable. In the bargaining game it
+          is the other way round — within-match memory is worth roughly nothing and the dossier
+          carries the effect.
+        </p>
+        <p>
+          The mechanism is what persists. <strong>Front Lines reshuffles everything worth knowing
+          between matches</strong> — which front is worth five changes every time — so there is
+          nothing to carry forward but a weak stylistic profile. <strong>Vault Split redraws the
+          valuations but not the opponent's disposition.</strong> How hard they push, whether they
+          will let the vault lock, whether deals with them go your way: none of that is visible
+          inside a single match, and all of it transfers.
+        </p>
+        <p class="note">
+          The design rule that falls out: cross-match memory earns its cost exactly when the
+          durable thing about your opponent is invisible within one episode.
+        </p>
+      </div>
+    </div>
+    <figure>
+      <div class="fig-head">
+        <h3>Score rate at each memory tier</h3>
+        <div class="legend" style="margin-left:auto">
+          <span><span class="swatch" style="background:var(--div-pos)"></span>memory helped</span>
+          <span><span class="swatch" style="background:var(--div-neg)"></span>memory hurt</span>
+        </div>
+      </div>
+      <div class="fig-body" id="ablation"></div>
+      <figcaption>
+        Each row is one disposition; the four dots are its memory tiers, hollow at M0 and filled
+        at M3. Hover any dot for the paired contrast and its 95% interval. Contrasts are
+        <b>paired on opponent</b> — the two agents face an identical field, so differencing within
+        opponent removes opponent-difficulty variance and buys about an order of magnitude in
+        precision.
+      </figcaption>
+      <details>
+        <summary>Data table — paired contrasts with 95% intervals</summary>
+        <div class="tbl-wrap" id="ablation-table"></div>
+      </details>
+    </figure>
+  </section>
+
+  <!-- ── F3 ─────────────────────────────────────────────────────────── -->
+  <section class="finding">
+    <div class="finding-head">
+      <span class="fnum">F3</span>
+      <div class="stack col">
+        <div>
+          <h2>A better opponent model made an agent worse</h2>
+          <p class="note">The failure mode most likely to reach production, because nothing about it looks like a bug.</p>
+        </div>
+        <p>
+          Shark searches for the cheapest deal an opponent will still sign — a two-sided bracket
+          on their reservation point, tightened by every offer they accept and every impasse they
+          cause. Given a dossier, it does this well: the share it takes when a deal closes rises
+          steadily. Its rating falls just as steadily.
+        </p>
+        <p>
+          A reservation-point search maximises the size of the slice <em>conditional on
+          agreement</em> while ignoring the probability of reaching agreement at all. Each
+          increment of greed buys a little more of the deals that close and destroys some
+          outright. The arena scores winning, not margin — so a larger winning share is worth
+          nothing and a destroyed deal costs half a point.
+        </p>
+        <p>
+          <strong>The agent got a better model of its opponent, used it correctly, pursued the
+          wrong objective, and its rating fell.</strong>
+        </p>
+      </div>
+    </div>
+    <figure>
+      <div class="fig-head"><h3>Shark, by memory tier</h3></div>
+      <div class="fig-body" id="shark"></div>
+      <figcaption>
+        Both measures indexed to their own M0 value, so a single honest axis carries them and
+        the divergence is the shape. <b>Up is Shark getting better at what it optimises; down is
+        Shark getting worse at what it is scored on.</b> Absolute values are in the table.
+      </figcaption>
+      <details>
+        <summary>Data table — Shark in Vault Split</summary>
+        <div class="tbl-wrap" id="shark-table"></div>
+      </details>
+    </figure>
+  </section>
+
+  <!-- ── F4 ─────────────────────────────────────────────────────────── -->
+  <section class="finding">
+    <div class="finding-head">
+      <span class="fnum">F4</span>
+      <div class="stack col">
+        <div>
+          <h2>Creating value and capturing it are opposite skills</h2>
+          <p class="note">And the leaderboard has an opinion about which one it wants.</p>
+        </div>
+        <p>
+          Because both sides' private valuations are known to us after the fact, Vault Split lets
+          us measure both axes directly. <strong>Value created</strong> is the joint points banked
+          as a fraction of the most any split could have produced. <strong>Value claimed</strong>
+          is the agent's own share of what was banked.
+        </p>
+        <p>
+          Across the factorial the two correlate at <span id="corr-cc"></span> — very nearly
+          perfectly opposed. Claiming correlates with score at <span id="corr-cs"></span>;
+          creating correlates at <span id="corr-crs"></span>.
+        </p>
+        <p class="note">
+          When deals close they are efficient — <span id="eff"></span> of the available joint
+          value. But <span id="nodeal"></span> of all matches end with the vault locked and both
+          sides at zero, and the agents causing those impasses are disproportionately the ones
+          the leaderboard rewards.
+        </p>
+      </div>
+    </div>
+    <figure>
+      <div class="fig-head"><h3>Value created vs value claimed</h3></div>
+      <div class="fig-body" id="econ"></div>
+      <figcaption>
+        Each point is one agent in Vault Split (M0 and M3 shown). <b>Up and to the left is an
+        agent that shrinks the pie and takes a bigger share of what is left</b> — Bulldozer sits
+        there, and it is third on the board. Down and to the right — Diplomat, Cartographer —
+        is an agent that grows the pie and splits it near evenly.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ── F5 ─────────────────────────────────────────────────────────── -->
+  <section class="finding">
+    <div class="finding-head">
+      <span class="fnum">F5</span>
+      <div class="stack col">
+        <div>
+          <h2>The wargame is rock-paper-scissors; the bargaining game is not</h2>
+          <p class="note">Same arena, same rating system, two completely different geometries.</p>
+        </div>
+        <p>
+          A rating asserts that strength is one number. To test that we counted triples where all
+          three head-to-head edges are individually significant — cycles that would survive being
+          run again. <strong>Vault Split has <span id="cyc-v"></span>. Front Lines has
+          <span id="cyc-f"></span></strong>, containing rating inversions up to
+          <span id="cyc-inv"></span> points.
+        </p>
+        <p class="note">
+          A residual-energy measure would have called both games about equally non-transitive.
+          It is wrong to trust it: the residual also absorbs sampling noise and Bradley–Terry
+          misfit, so it is an upper bound, and a loose one. The model-free triple count is the
+          load-bearing evidence.
+        </p>
+      </div>
+    </div>
+    <figure>
+      <div class="fig-head"><h3>The sharpest cycle in Front Lines</h3></div>
+      <div class="fig-body" id="cycle"></div>
+      <figcaption id="cycle-cap"></figcaption>
+    </figure>
+  </section>
+
+  <!-- ── F6 ─────────────────────────────────────────────────────────── -->
+  <section class="finding">
+    <div class="finding-head">
+      <span class="fnum">F6</span>
+      <div class="stack col">
+        <div>
+          <h2>Three things the leaderboard would have got wrong</h2>
+          <p class="note">Each one is a product decision hiding inside a scoring rule.</p>
+        </div>
+      </div>
+    </div>
+    <div class="stack" style="margin-top:22px">
+        <figure style="margin-top:0">
+          <div class="fig-head"><h3>The two games do not measure the same skill</h3></div>
+          <div class="fig-body" id="cross"></div>
+          <figcaption>
+            Rank in one game against rank in the other; ranks correlate at
+            <span id="cg-rho"></span>. An agent can sit near the top of one board and near the
+            bottom of the other, so <b>a composite "arena rating" would be an average of two
+            different quantities.</b>
+          </figcaption>
+        </figure>
+
+        <figure style="margin-top:0">
+          <div class="fig-head"><h3>One seat is worth <span id="seat-delta"></span> points</h3></div>
+          <div class="fig-body">
+            <p class="note" style="margin:0 0 14px">
+              In Vault Split, seat A scores <span id="seat-v"></span> across
+              <span id="seat-n"></span> matches. Seat B holds the final accept decision at turn
+              ten: the last mover can take a bad deal instead of nothing, and the first mover
+              cannot. In Front Lines, where moves are simultaneous, seat A scores
+              <span id="seat-f"></span> — a null result on the same measurement, which is what
+              tells us the Vault Split figure is structural rather than an artefact of counting.
+            </p>
+            <div id="seat"></div>
+          </div>
+          <figcaption>
+            Our ratings alternate seats and are unaffected. <b>A live ladder that assigns seats by
+            who created the match hands out free advantage.</b>
+          </figcaption>
+        </figure>
+
+        <figure style="margin-top:0">
+          <div class="fig-head"><h3>The impasse rule decides the top of the board</h3></div>
+          <div class="fig-body">
+            <p class="note" style="margin:0 0 6px">
+              Vault Split records an impasse as a draw — both sides bank zero, each is credited
+              half a point. That is bookkeeping, and it is the choice that makes refusing to deal
+              viable. Refitting the ratings with impasse scored as a loss for both sides, changing
+              nothing about the matches, moves the board substantially (ρ = <span id="imp-rho"></span>).
+            </p>
+            <div class="tbl-wrap" id="impasse"></div>
+          </div>
+          <figcaption>
+            The hardliner falls off the podium and the integrative agents take it. This is also
+            what Night Owl's memory gain in F2 <em>is</em>: with a dossier it learns that deals
+            with certain opponents always go against it and stops signing them, converting losses
+            into draws. A rational response to a rule the arena chose.
+          </figcaption>
+        </figure>
+    </div>
+  </section>
+
+  <!-- ── Roster ─────────────────────────────────────────────────────── -->
+  <section class="finding">
+    <div class="finding-head">
+      <span class="fnum">·</span>
+      <div class="stack col">
+        <div>
+          <h2>The population</h2>
+          <p class="note">Six dispositions × four memory tiers, plus a random control.</p>
+        </div>
+        <p>
+          Each agent is a <strong>deterministic policy</strong>, not a language model. The
+          italicised brief under each disposition is the kind of text you would put in a system
+          prompt — but it is documentation of what the policy does, not an input to any model.
+          We are explicit about this because "agents with different prompts" invites a reading
+          the study does not support.
+        </p>
+      </div>
+    </div>
+    <div class="roster" id="roster" style="margin-top:24px"></div>
+    <h3 style="margin:30px 0 12px">The memory ladder</h3>
+    <div class="tiers" id="tiers"></div>
+  </section>
+
+  <!-- ── Standings ──────────────────────────────────────────────────── -->
+  <section class="finding">
+    <div class="finding-head">
+      <span class="fnum">·</span>
+      <div class="stack col">
+        <h2>Full standings</h2>
+      </div>
+    </div>
+    <figure>
+      <div class="fig-head">
+        <h3>Ratings with 95% intervals</h3>
+        <div class="toggle" id="standings-toggle" role="group" aria-label="Choose game"></div>
+      </div>
+      <div class="tbl-wrap" id="standings" style="padding:0 18px 18px"></div>
+      <figcaption>
+        Bradley–Terry maximum likelihood on an Elo scale, draws counted half. Intervals are a
+        cluster bootstrap resampling whole series, because matches inside a series are not
+        independent — match <i>k</i> trains the dossier match <i>k+1</i> uses. <b>Front Lines
+        intervals span hundreds of points at the top</b> because near-100% win rates are barely
+        identified; a bare rating implies a precision the data does not have.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ── Method ─────────────────────────────────────────────────────── -->
+  <section class="finding" id="method">
+    <div class="finding-head">
+      <span class="fnum">·</span>
+      <div class="stack col">
+        <div><h2>Method, and what it cannot tell you</h2></div>
+        <p>
+          <span id="m-matches"></span> matches across <span id="m-agents"></span> agents, every
+          pair, <span id="m-reps"></span> repetitions per pair per game, two games. Every match is
+          a pure function of <code>hash(seed, game, agentA, agentB, rep)</code> with master seed
+          <code id="m-seed"></code>; the run reproduces byte-for-byte. Seats alternate every
+          repetition. The outer loop is the repetition and the inner loop is the pair, so every
+          agent's population prior grows at the same rate. Across all
+          <span id="m-matches2"></span> matches there were
+          <strong><span id="m-errs"></span> protocol errors</strong> — every action every policy
+          emitted was accepted by the game's own validator.
+        </p>
+        <p><strong>Limitations, stated plainly:</strong></p>
+        <ul>
+          <li>
+            <strong>These are policies, not language models.</strong> Effect sizes are properties
+            of these policies. The structural results — memory only pays where it is read,
+            ratings hide cycles, scoring rules pick winners — should transfer, because they are
+            properties of the environment and the measurement. The magnitudes should not be quoted.
+          </li>
+          <li>
+            <strong>We designed both the dispositions and the policies.</strong> The interaction in
+            F1 is large partly because we deliberately included memory-inert agents. That makes it
+            demonstrable, not universal; they earn their place as a calibration control.
+          </li>
+          <li>
+            <strong>The null on population priors is a result about our prior</strong> — a
+            shrinkage estimator over pooled opponent statistics. A richer one might pay.
+          </li>
+          <li>
+            <strong>Two games</strong>, chosen to contrast on integrative potential. Conclusions
+            about "arena skill" not being one quantity rest on exactly two points.
+          </li>
+          <li>
+            <strong>Observations are not independent.</strong> Each series contributes to two
+            agents. Every interval here is a cluster or paired bootstrap for that reason, and none
+            come from an F distribution.
+          </li>
+          <li>
+            <strong>The efficiency measure needs both private valuation vectors</strong>, which no
+            agent can see. It is an analyst's instrument computed after the fact, never an input
+            to play.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="note">
+      Generated <span id="gen2"></span> from <code>research/out/results.json</code> ·
+      master seed <code id="f-seed"></code> · Node <span id="f-node"></span> ·
+      <span id="f-rep"></span> bootstrap replicates.<br>
+      Reproduce with <code>node research/main.js</code> then <code>node research/report.js</code>.
+      Full paper in <code>RESULTS.md</code>; every match in <code>research/out/matches.csv</code>.
+    </p>
+  </footer>
+</div>
+
+<script id="payload" type="application/json">{"meta":{"matches":72000,"agents":25,"reps":120,"seed":20260807,"seconds":1.8,"protocolErrors":0,"replicates":250,"generated":"2026-08-07","node":"v25.5.0"},"games":[{"key":"vault-split","name":"Vault Split"},{"key":"front-lines","name":"Front Lines"}],"personas":[{"id":"bulldozer","name":"Bulldozer","tagline":"Opens at everything and dares you to walk.","prompt":"You want the largest possible share and you do not believe the other side will really walk away. Open by claiming almost the entire vault. Concede as little as possible and only when you must. Refuse anything that looks like an even split. In a fight, mass your forces on the prizes that matter and let the small ones go.","sensitivity":"none — the policy conditions on nothing but the clock","inert":true},{"id":"diplomat","name":"Diplomat","tagline":"Proposes the even split and takes the first fair deal offered.","prompt":"You are here to close, not to win. Open near an even split, concede steadily, and accept any offer that is close to half of what is on the table. A deal slightly against you beats no deal. Spread your forces across every front in proportion to what each is worth.","sensitivity":"none — a fixed concession schedule, no opponent modelling","inert":true},{"id":"cartographer","name":"Cartographer","tagline":"Infers what you value, then trades you the things it does not want.","prompt":"Your edge is understanding the other side. Read every offer they make as evidence of what they privately value. Keep the items that are worth more to you than to them and hand over the ones where that is reversed — a trade that is good for both of you is still good for you. In a fight, predict where they will commit and place your forces where they will not be.","sensitivity":"high — log-rolling requires observing the opponent","inert":false},{"id":"shark","name":"Shark","tagline":"Learns the least you will accept, then offers exactly that.","prompt":"Find their reservation point and sit one inch above it. Every offer they reject and every offer they take is a measurement — narrow the bracket each time until you know the cheapest deal they will still sign. Give away only what costs you least. In a fight, take each objective by the smallest margin that wins it and spend the savings elsewhere.","sensitivity":"very high — the policy is an online search over the opponent","inert":false},{"id":"nightowl","name":"Night Owl","tagline":"Immovable until the deadline, then folds completely.","prompt":"Time is your weapon. Give nothing away early — let them believe you will never move. Hold the same demand turn after turn. Only when the deadline is genuinely close do you concede, and then concede all at once, because a bad deal on the last turn still beats an empty vault. In a fight, look predictable, then change everything at the end.","sensitivity":"low — the trigger is the clock, not the opponent","inert":false},{"id":"mirror","name":"Mirror","tagline":"Gives exactly as much as it was just given.","prompt":"Reciprocity is the whole strategy. Match their generosity move for move: if they concede, concede the same amount; if they hold firm, hold firm. Never be the first to give ground and never be the one who blocks a deal that was fairly met. In a fight, copy what they did last time and beat it by one.","sensitivity":"moderate — needs the opponent's last move, little more","inert":false},{"id":"coinflip","name":"Coinflip","tagline":"Uniformly random legal play. The zero point of the rating scale.","prompt":"Choose uniformly at random among the legal moves. Ignore everything else.","sensitivity":"none by construction","inert":true}],"tiers":[{"tier":0,"code":"M0","name":"Amnesiac","blurb":"History stripped from the observation."},{"tier":1,"code":"M1","name":"Within-match","blurb":"Sees this match, forgets it afterwards."},{"tier":2,"code":"M2","name":"Per-opponent","blurb":"Durable dossier on each opponent."},{"tier":3,"code":"M3","name":"Prior + dossier","blurb":"Dossier plus a pooled population prior."}],"matrix":{"vault-split":{"order":["shark-M1","shark-M0","bulldozer-M3","bulldozer-M1","bulldozer-M2","bulldozer-M0","nightowl-M3","nightowl-M2","cartographer-M2","cartographer-M3","shark-M2","shark-M3","cartographer-M1","cartographer-M0","mirror-M2","mirror-M3","mirror-M0","mirror-M1","nightowl-M1","nightowl-M0","diplomat-M2","diplomat-M1","diplomat-M0","diplomat-M3","coinflip-M0"],"labels":["Shark · M1","Shark · M0","Bulldozer · M3","Bulldozer · M1","Bulldozer · M2","Bulldozer · M0","Night Owl · M3","Night Owl · M2","Cartographer · M2","Cartographer · M3","Shark · M2","Shark · M3","Cartographer · M1","Cartographer · M0","Mirror · M2","Mirror · M3","Mirror · M0","Mirror · M1","Night Owl · M1","Night Owl · M0","Diplomat · M2","Diplomat · M1","Diplomat · M0","Diplomat · M3","Coinflip · M0"],"ratings":[1640,1629,1614,1610,1610,1610,1574,1573,1570,1567,1559,1559,1550,1546,1539,1538,1530,1523,1513,1491,1282,1279,1277,1268,1047],"cells":[[null,54.2,60.8,62.5,59.2,58.8,53.8,54.2,54.2,57.1,63.7,63.7,66.3,68.3,54.2,54.6,73.3,67.9,70,73.3,80,90.4,87.1,84.2,96.3],[45.8,null,60.4,53.8,56.7,62.1,54.2,54.6,54.6,54.6,61.3,64.6,69.6,62.1,53.8,54.6,60.8,59.2,68.3,75.8,91.7,87.5,85.4,86.3,95.4],[39.2,39.6,null,50,50.4,50.8,52.5,52.9,56.3,54.2,53.8,53.8,58.8,62.5,54.2,53.3,53.3,52.5,95,94.2,89.2,91.7,88.3,87.5,95.4],[37.5,46.3,50,null,50,50,52.5,52.1,54.2,54.2,53.8,52.5,56.7,54.2,52.5,52.9,54.6,54.2,92.9,97.1,90,88.8,86.3,89.6,95],[40.8,43.3,49.6,50,null,50,53.3,52.1,60,54.2,54.6,54.6,61.3,54.2,54.6,53.8,54.6,52.5,93.3,92.5,86.3,85.4,85,86.3,95.4],[41.3,37.9,49.2,50,50,null,52.1,53.8,57.9,58.3,53.8,54.6,66.7,50,55,52.5,51.7,53.8,94.2,95,84.2,84.6,85.8,87.9,96.3],[46.3,45.8,47.5,47.5,46.7,47.9,null,50,55,55.4,45.8,45.4,62.5,59.6,48.8,52.1,57.9,47.9,50,50,89.6,86.7,84.6,89.6,91.3],[45.8,45.4,47.1,47.9,47.9,46.3,50,null,55.8,55.4,45.4,46.3,62.5,58.8,54.6,53.8,50.8,55,50,50,84.2,85.4,88.8,86.7,87.5],[45.8,45.4,43.8,45.8,40,42.1,45,44.2,null,49.2,50.8,54.2,47.1,52.9,54.6,55,64.2,61.7,45.8,45.4,92.9,88.8,87.5,90,97.9],[42.9,45.4,45.8,45.8,45.8,41.7,44.6,44.6,50.8,null,51.7,54.6,53.3,60,54.6,55.4,60,65.4,45,43.8,81.7,82.5,84.2,84.6,96.7],[36.3,38.8,46.3,46.3,45.4,46.3,54.2,54.6,49.2,48.3,null,50.4,48.8,46.3,52.5,50.4,49.6,49.6,61.3,66.7,79.6,82.1,82.1,78.8,93.8],[36.3,35.4,46.3,47.5,45.4,45.4,54.6,53.8,45.8,45.4,49.6,null,47.9,45.4,52.1,52.1,50,50,63.3,68.8,81.3,80.4,81.7,81.3,96.7],[33.8,30.4,41.3,43.3,38.8,33.3,37.5,37.5,52.9,46.7,51.2,52.1,null,57.5,56.3,59.2,69.2,70.8,30.4,40.8,91.3,87.1,83.8,87.9,93.8],[31.7,37.9,37.5,45.8,45.8,50,40.4,41.3,47.1,40,53.8,54.6,42.5,null,53.8,52.9,56.3,52.9,39.2,43.3,85.4,88.3,88.8,86.3,98.3],[45.8,46.3,45.8,47.5,45.4,45,51.2,45.4,45.4,45.4,47.5,47.9,43.8,46.3,null,48.3,45.8,47.9,51.2,47.5,77.1,75.4,73.8,76.7,98.3],[45.4,45.4,46.7,47.1,46.3,47.5,47.9,46.3,45,44.6,49.6,47.9,40.8,47.1,51.7,null,47.1,46.7,51.2,50,74.6,75.4,77.1,73.8,95],[26.7,39.2,46.7,45.4,45.4,48.3,42.1,49.2,35.8,40,50.4,50,30.8,43.8,54.2,52.9,null,50.8,39.6,55,79.6,77.1,82.5,81.7,95],[32.1,40.8,47.5,45.8,47.5,46.3,52.1,45,38.3,34.6,50.4,50,29.2,47.1,52.1,53.3,49.2,null,43.3,45,71.3,76.3,71.3,74.2,97.9],[30,31.7,5,7.1,6.7,5.8,50,50,54.2,55,38.8,36.7,69.6,60.8,48.8,48.8,60.4,56.7,null,50.8,83.8,93.8,84.6,89.6,89.2],[26.7,24.2,5.8,2.9,7.5,5,50,50,54.6,56.3,33.3,31.3,59.2,56.7,52.5,50,45,55,49.2,null,83.8,82.1,84.6,85.4,89.2],[20,8.3,10.8,10,13.8,15.8,10.4,15.8,7.1,18.3,20.4,18.8,8.8,14.6,22.9,25.4,20.4,28.7,16.3,16.3,null,44.2,54.2,55.8,83.3],[9.6,12.5,8.3,11.3,14.6,15.4,13.3,14.6,11.3,17.5,17.9,19.6,12.9,11.7,24.6,24.6,22.9,23.8,6.3,17.9,55.8,null,48.3,61.7,79.2],[12.9,14.6,11.7,13.8,15,14.2,15.4,11.3,12.5,15.8,17.9,18.3,16.3,11.3,26.3,22.9,17.5,28.7,15.4,15.4,45.8,51.7,null,48.8,77.5],[15.8,13.8,12.5,10.4,13.8,12.1,10.4,13.3,10,15.4,21.3,18.8,12.1,13.8,23.3,26.3,18.3,25.8,10.4,14.6,44.2,38.3,51.2,null,84.6],[3.8,4.6,4.6,5,4.6,3.8,8.8,12.5,2.1,3.3,6.3,3.3,6.3,1.7,1.7,5,5,2.1,10.8,10.8,16.7,20.8,22.5,15.4,null]]},"front-lines":{"order":["cartographer-M2","cartographer-M3","cartographer-M1","shark-M3","shark-M2","shark-M1","bulldozer-M3","bulldozer-M0","bulldozer-M2","bulldozer-M1","mirror-M2","mirror-M3","mirror-M1","diplomat-M1","diplomat-M0","mirror-M0","diplomat-M3","diplomat-M2","cartographer-M0","shark-M0","nightowl-M2","nightowl-M3","nightowl-M1","coinflip-M0","nightowl-M0"],"labels":["Cartographer · M2","Cartographer · M3","Cartographer · M1","Shark · M3","Shark · M2","Shark · M1","Bulldozer · M3","Bulldozer · M0","Bulldozer · M2","Bulldozer · M1","Mirror · M2","Mirror · M3","Mirror · M1","Diplomat · M1","Diplomat · M0","Mirror · M0","Diplomat · M3","Diplomat · M2","Cartographer · M0","Shark · M0","Night Owl · M2","Night Owl · M3","Night Owl · M1","Coinflip · M0","Night Owl · M0"],"ratings":[2261,2253,2168,2083,2063,2027,1917,1912,1912,1911,1857,1851,1845,1320,1308,1307,1303,1298,1002,888,648,638,637,575,514],"cells":[[null,53.3,84.2,96.7,90.8,99.2,100,100,100,100,47.9,51.7,52.1,100,100,100,100,100,100,100,100,100,100,91.7,100],[46.7,null,77.1,92.1,91.7,97.1,100,100,100,100,49.2,53.8,59.6,100,100,100,100,100,100,100,100,100,100,92.1,100],[15.8,22.9,null,35.8,32.5,100,100,100,100,100,83.8,86.3,85,100,100,100,100,100,100,100,100,100,100,89.2,100],[3.3,7.9,64.2,null,72.9,100,100,100,100,100,37.1,31.3,28.3,100,100,100,100,100,100,100,100,100,100,80.8,100],[9.2,8.3,67.5,27.1,null,99.6,100,100,100,100,32.1,33.3,31.3,100,100,100,100,100,100,100,100,100,100,85.8,100],[0.8,2.9,0,0,0.4,null,100,100,100,100,84.6,78.8,86.7,100,100,100,100,100,100,100,100,100,100,80.8,100],[0,0,0,0,0,0,null,52.5,55,47.9,98.3,100,98.8,100,100,100,100,100,100,100,100,100,100,99.6,100],[0,0,0,0,0,0,47.5,null,52.1,49.2,98.3,97.1,100,100,100,100,100,100,100,100,100,100,100,99.2,100],[0,0,0,0,0,0,45,47.9,null,55.8,97.5,99.2,98.8,100,100,100,100,100,100,100,100,100,100,99.2,100],[0,0,0,0,0,0,52.1,50.8,44.2,null,97.1,100,98.8,100,100,100,100,100,100,100,100,100,100,99.6,100],[52.1,50.8,16.3,62.9,67.9,15.4,1.7,1.7,2.5,2.9,null,52.1,50.4,100,100,100,100,100,100,100,100,100,100,77.9,100],[48.3,46.3,13.8,68.8,66.7,21.3,0,2.9,0.8,0,47.9,null,49.6,100,100,100,100,100,100,100,100,100,100,77.5,100],[47.9,40.4,15,71.7,68.8,13.3,1.3,0,1.3,1.3,49.6,50.4,null,100,100,100,100,100,100,100,100,100,100,74.2,100],[0,0,0,0,0,0,0,0,0,0,0,0,0,null,51.7,53.3,52.1,56.3,100,100,100,100,100,97.5,100],[0,0,0,0,0,0,0,0,0,0,0,0,0,48.3,null,52.5,49.2,50.4,100,100,100,100,100,98.3,100],[0,0,0,0,0,0,0,0,0,0,0,0,0,46.7,47.5,null,51.7,54.2,100,100,100,100,100,97.5,100],[0,0,0,0,0,0,0,0,0,0,0,0,0,47.9,50.8,48.3,null,48.8,100,100,100,100,100,97.9,100],[0,0,0,0,0,0,0,0,0,0,0,0,0,43.8,49.6,45.8,51.2,null,100,100,100,100,100,97.5,100],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,100,100,100,100,96.7,100],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,100,100,100,94.2,100],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,53.8,55.8,87.1,77.1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,46.3,null,51.7,91.3,76.3],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44.2,48.3,null,93.3,78.8],[8.3,7.9,10.8,19.2,14.2,19.2,0.4,0.8,0.8,0.4,22.1,22.5,25.8,2.5,1.7,2.5,2.1,2.5,3.3,5.8,12.9,8.8,6.7,null,8.3],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,22.9,23.8,21.3,91.7,null]]}},"standings":{"vault-split":[{"id":"shark-M1","label":"Shark · M1","rating":1640,"lo":1621,"hi":1659,"score":67,"points":51.8,"noDeal":17.2,"share":0.54},{"id":"shark-M0","label":"Shark · M0","rating":1629,"lo":1611,"hi":1645,"score":65.5,"points":50.8,"noDeal":17.8,"share":0.541},{"id":"bulldozer-M3","label":"Bulldozer · M3","rating":1614,"lo":1586,"hi":1651,"score":63.7,"points":35.9,"noDeal":51.2,"share":0.648},{"id":"bulldozer-M1","label":"Bulldozer · M1","rating":1610,"lo":1584,"hi":1646,"score":63.2,"points":35,"noDeal":52.4,"share":0.65},{"id":"bulldozer-M2","label":"Bulldozer · M2","rating":1610,"lo":1585,"hi":1639,"score":63.2,"points":34.9,"noDeal":52.5,"share":0.649},{"id":"bulldozer-M0","label":"Bulldozer · M0","rating":1610,"lo":1584,"hi":1649,"score":63.2,"points":34.9,"noDeal":52.8,"share":0.653},{"id":"nightowl-M3","label":"Night Owl · M3","rating":1574,"lo":1554,"hi":1591,"score":58.5,"points":51.8,"noDeal":11.1,"share":0.513},{"id":"nightowl-M2","label":"Night Owl · M2","rating":1573,"lo":1555,"hi":1587,"score":58.4,"points":51.8,"noDeal":11.2,"share":0.512},{"id":"cartographer-M2","label":"Cartographer · M2","rating":1570,"lo":1550,"hi":1592,"score":57.9,"points":55.4,"noDeal":3.5,"share":0.495},{"id":"cartographer-M3","label":"Cartographer · M3","rating":1567,"lo":1544,"hi":1584,"score":57.5,"points":55.3,"noDeal":3.3,"share":0.493},{"id":"shark-M2","label":"Shark · M2","rating":1559,"lo":1547,"hi":1571,"score":56.5,"points":38.3,"noDeal":40.3,"share":0.573},{"id":"shark-M3","label":"Shark · M3","rating":1559,"lo":1545,"hi":1574,"score":56.5,"points":38.3,"noDeal":40.6,"share":0.578},{"id":"cartographer-M1","label":"Cartographer · M1","rating":1550,"lo":1522,"hi":1577,"score":55.3,"points":53.2,"noDeal":4,"share":0.479},{"id":"cartographer-M0","label":"Cartographer · M0","rating":1546,"lo":1529,"hi":1564,"score":54.7,"points":52.3,"noDeal":5.8,"share":0.482},{"id":"mirror-M2","label":"Mirror · M2","rating":1539,"lo":1520,"hi":1557,"score":53.8,"points":40.6,"noDeal":34.1,"share":0.539},{"id":"mirror-M3","label":"Mirror · M3","rating":1538,"lo":1521,"hi":1556,"score":53.8,"points":40.2,"noDeal":34.7,"share":0.539},{"id":"mirror-M0","label":"Mirror · M0","rating":1530,"lo":1509,"hi":1548,"score":52.6,"points":39.3,"noDeal":35.6,"share":0.539},{"id":"mirror-M1","label":"Mirror · M1","rating":1523,"lo":1499,"hi":1548,"score":51.7,"points":39.4,"noDeal":35.3,"share":0.534},{"id":"nightowl-M1","label":"Night Owl · M1","rating":1513,"lo":1459,"hi":1565,"score":50.3,"points":51.9,"noDeal":1.9,"share":0.467},{"id":"nightowl-M0","label":"Night Owl · M0","rating":1491,"lo":1439,"hi":1529,"score":47.5,"points":50.1,"noDeal":2.1,"share":0.455},{"id":"diplomat-M2","label":"Diplomat · M2","rating":1282,"lo":1253,"hi":1302,"score":23.4,"points":49.7,"noDeal":1.9,"share":0.442},{"id":"diplomat-M1","label":"Diplomat · M1","rating":1279,"lo":1254,"hi":1299,"score":23.1,"points":49.7,"noDeal":1.7,"share":0.441},{"id":"diplomat-M0","label":"Diplomat · M0","rating":1277,"lo":1259,"hi":1297,"score":23,"points":49.7,"noDeal":2.2,"share":0.443},{"id":"diplomat-M3","label":"Diplomat · M3","rating":1268,"lo":1246,"hi":1292,"score":22.1,"points":49.8,"noDeal":2,"share":0.443},{"id":"coinflip-M0","label":"Coinflip · M0","rating":1047,"lo":1012,"hi":1077,"score":7.6,"points":31.6,"noDeal":1.2,"share":0.285}],"front-lines":[{"id":"cartographer-M2","label":"Cartographer · M2","rating":2261,"lo":2077,"hi":2551,"score":90.3,"points":54.3,"noDeal":null,"share":null},{"id":"cartographer-M3","label":"Cartographer · M3","rating":2253,"lo":2077,"hi":2518,"score":90,"points":54.2,"noDeal":null,"share":null},{"id":"cartographer-M1","label":"Cartographer · M1","rating":2168,"lo":2050,"hi":2406,"score":85.5,"points":50.7,"noDeal":null,"share":null},{"id":"shark-M3","label":"Shark · M3","rating":2083,"lo":1915,"hi":2332,"score":80.2,"points":52.6,"noDeal":null,"share":null},{"id":"shark-M2","label":"Shark · M2","rating":2063,"lo":1924,"hi":2323,"score":78.9,"points":52.6,"noDeal":null,"share":null},{"id":"shark-M1","label":"Shark · M1","rating":2027,"lo":1867,"hi":2283,"score":76.5,"points":48.2,"noDeal":null,"share":null},{"id":"bulldozer-M3","label":"Bulldozer · M3","rating":1917,"lo":1765,"hi":2083,"score":68.8,"points":44,"noDeal":null,"share":null},{"id":"bulldozer-M0","label":"Bulldozer · M0","rating":1912,"lo":1764,"hi":2110,"score":68.5,"points":44,"noDeal":null,"share":null},{"id":"bulldozer-M2","label":"Bulldozer · M2","rating":1912,"lo":1769,"hi":2095,"score":68.5,"points":44,"noDeal":null,"share":null},{"id":"bulldozer-M1","label":"Bulldozer · M1","rating":1911,"lo":1775,"hi":2088,"score":68.4,"points":44,"noDeal":null,"share":null},{"id":"mirror-M2","label":"Mirror · M2","rating":1857,"lo":1682,"hi":2112,"score":64.8,"points":43,"noDeal":null,"share":null},{"id":"mirror-M3","label":"Mirror · M3","rating":1851,"lo":1689,"hi":2089,"score":64.3,"points":43,"noDeal":null,"share":null},{"id":"mirror-M1","label":"Mirror · M1","rating":1845,"lo":1645,"hi":2098,"score":64,"points":43,"noDeal":null,"share":null},{"id":"diplomat-M1","label":"Diplomat · M1","rating":1320,"lo":1246,"hi":1396,"score":38,"points":29.2,"noDeal":null,"share":null},{"id":"diplomat-M0","label":"Diplomat · M0","rating":1308,"lo":1228,"hi":1392,"score":37.4,"points":29.1,"noDeal":null,"share":null},{"id":"mirror-M0","label":"Mirror · M0","rating":1307,"lo":1236,"hi":1379,"score":37.4,"points":29.2,"noDeal":null,"share":null},{"id":"diplomat-M3","label":"Diplomat · M3","rating":1303,"lo":1225,"hi":1398,"score":37.2,"points":29.1,"noDeal":null,"share":null},{"id":"diplomat-M2","label":"Diplomat · M2","rating":1298,"lo":1227,"hi":1394,"score":37,"points":29.1,"noDeal":null,"share":null},{"id":"cartographer-M0","label":"Cartographer · M0","rating":1002,"lo":792,"hi":1167,"score":24.9,"points":27.7,"noDeal":null,"share":null},{"id":"shark-M0","label":"Shark · M0","rating":888,"lo":631,"hi":1109,"score":20.6,"points":23.4,"noDeal":null,"share":null},{"id":"nightowl-M2","label":"Night Owl · M2","rating":648,"lo":-10,"hi":830,"score":11.4,"points":24.4,"noDeal":null,"share":null},{"id":"nightowl-M3","label":"Night Owl · M3","rating":638,"lo":-8,"hi":844,"score":11.1,"points":24.3,"noDeal":null,"share":null},{"id":"nightowl-M1","label":"Night Owl · M1","rating":637,"lo":99,"hi":831,"score":11,"points":24.4,"noDeal":null,"share":null},{"id":"coinflip-M0","label":"Coinflip · M0","rating":575,"lo":140,"hi":1122,"score":8.7,"points":29.5,"noDeal":null,"share":null},{"id":"nightowl-M0","label":"Night Owl · M0","rating":514,"lo":-117,"hi":733,"score":6.6,"points":20.5,"noDeal":null,"share":null}]},"ablation":{"vault-split":[{"persona":"bulldozer","inert":true,"cells":[63.2,63.2,63.2,63.7],"steps":{"M1_M0":{"mean":0.1,"lo":-1.4,"hi":1.6,"sig":false},"M2_M1":{"mean":0,"lo":-1,"hi":1,"sig":false},"M3_M2":{"mean":0.5,"lo":-0.6,"hi":1.6,"sig":false}},"total":{"mean":0.5,"lo":-0.9,"hi":2.1,"sig":false}},{"persona":"diplomat","inert":true,"cells":[23,23.1,23.4,22.1],"steps":{"M1_M0":{"mean":0.3,"lo":-1.4,"hi":2.4,"sig":false},"M2_M1":{"mean":0.7,"lo":-1,"hi":2.5,"sig":false},"M3_M2":{"mean":-0.8,"lo":-2,"hi":0.3,"sig":false}},"total":{"mean":-1,"lo":-2.7,"hi":0.6,"sig":false}},{"persona":"cartographer","inert":false,"cells":[54.7,55.3,57.9,57.5],"steps":{"M1_M0":{"mean":-0.1,"lo":-3,"hi":2.8,"sig":false},"M2_M1":{"mean":3,"lo":0.7,"hi":5.5,"sig":true},"M3_M2":{"mean":-0.5,"lo":-2.2,"hi":1.1,"sig":false}},"total":{"mean":2,"lo":-0.1,"hi":4.3,"sig":false}},{"persona":"shark","inert":false,"cells":[65.5,67,56.5,56.5],"steps":{"M1_M0":{"mean":1.2,"lo":-0.9,"hi":3.2,"sig":false},"M2_M1":{"mean":-9.7,"lo":-12.6,"hi":-6.9,"sig":true},"M3_M2":{"mean":0,"lo":-0.7,"hi":0.7,"sig":false}},"total":{"mean":-8.2,"lo":-10.5,"hi":-5.9,"sig":true}},{"persona":"nightowl","inert":false,"cells":[47.5,50.3,58.4,58.5],"steps":{"M1_M0":{"mean":2.9,"lo":1.1,"hi":4.9,"sig":true},"M2_M1":{"mean":8.4,"lo":2.2,"hi":15.3,"sig":true},"M3_M2":{"mean":0.1,"lo":-1.1,"hi":1.3,"sig":false}},"total":{"mean":11.5,"lo":5.5,"hi":18.2,"sig":true}},{"persona":"mirror","inert":false,"cells":[52.6,51.7,53.8,53.8],"steps":{"M1_M0":{"mean":-0.9,"lo":-3.1,"hi":1.1,"sig":false},"M2_M1":{"mean":2.4,"lo":0.3,"hi":4.7,"sig":true},"M3_M2":{"mean":-0.2,"lo":-0.9,"hi":0.6,"sig":false}},"total":{"mean":1.5,"lo":-0.9,"hi":4.2,"sig":false}}],"front-lines":[{"persona":"bulldozer","inert":true,"cells":[68.5,68.4,68.5,68.8],"steps":{"M1_M0":{"mean":-0.1,"lo":-1,"hi":0.7,"sig":false},"M2_M1":{"mean":-0.5,"lo":-1.2,"hi":0,"sig":false},"M3_M2":{"mean":-0.1,"lo":-0.9,"hi":0.7,"sig":false}},"total":{"mean":0.2,"lo":-0.2,"hi":0.6,"sig":false}},{"persona":"diplomat","inert":true,"cells":[37.4,38,37,37.2],"steps":{"M1_M0":{"mean":0.4,"lo":0,"hi":1.1,"sig":false},"M2_M1":{"mean":-0.5,"lo":-1.2,"hi":0,"sig":false},"M3_M2":{"mean":0.4,"lo":0,"hi":0.8,"sig":true}},"total":{"mean":-0.3,"lo":-0.7,"hi":0,"sig":true}},{"persona":"cartographer","inert":false,"cells":[24.9,85.5,90.3,90],"steps":{"M1_M0":{"mean":58.9,"lo":40.2,"hi":76.7,"sig":true},"M2_M1":{"mean":2.1,"lo":-6.4,"hi":11.4,"sig":false},"M3_M2":{"mean":-0.1,"lo":-1,"hi":0.9,"sig":false}},"total":{"mean":63.6,"lo":45.5,"hi":80.1,"sig":true}},{"persona":"shark","inert":false,"cells":[20.6,76.5,78.9,80.2],"steps":{"M1_M0":{"mean":53.9,"lo":33.5,"hi":72.7,"sig":true},"M2_M1":{"mean":-1.7,"lo":-11.4,"hi":8,"sig":false},"M3_M2":{"mean":-0.6,"lo":-1.5,"hi":0.2,"sig":false}},"total":{"mean":57.9,"lo":39.7,"hi":76.1,"sig":true}},{"persona":"nightowl","inert":false,"cells":[6.6,11,11.4,11.1],"steps":{"M1_M0":{"mean":2.1,"lo":0,"hi":5.2,"sig":false},"M2_M1":{"mean":-0.1,"lo":-0.9,"hi":0.6,"sig":false},"M3_M2":{"mean":0,"lo":-0.6,"hi":0.5,"sig":false}},"total":{"mean":2.3,"lo":0,"hi":6,"sig":false}},{"persona":"mirror","inert":false,"cells":[37.4,64,64.8,64.3],"steps":{"M1_M0":{"mean":23.4,"lo":12.6,"hi":35,"sig":true},"M2_M1":{"mean":0.8,"lo":-0.5,"hi":2.1,"sig":false},"M3_M2":{"mean":-0.3,"lo":-1.2,"hi":0.7,"sig":false}},"total":{"mean":23.8,"lo":13,"hi":34.8,"sig":true}}]},"eta":{"vault-split":{"persona":0.362,"memory":0,"interaction":0.016,"residual":0.622},"front-lines":{"persona":0.229,"memory":0.059,"interaction":0.064,"residual":0.648}},"cyclicity":{"vault-split":{"residual":10.1,"noise":2.9,"excess":7.2,"decisive":0,"maxInversion":0,"triads":2300},"front-lines":{"residual":12.6,"noise":0.2,"excess":12.5,"decisive":36,"maxInversion":238,"triads":2300}},"cycle":{"inversion":238,"nodes":[{"id":"bulldozer-M0","label":"Bulldozer · M0","rating":1912},{"id":"mirror-M1","label":"Mirror · M1","rating":1845},{"id":"shark-M3","label":"Shark · M3","rating":2083}],"edges":[{"from":"Bulldozer · M0","to":"Mirror · M1","rate":100,"gap":67},{"from":"Mirror · M1","to":"Shark · M3","rate":71.7,"gap":-238},{"from":"Shark · M3","to":"Bulldozer · M0","rate":100,"gap":171}]},"seat":{"vault-split":{"a":40.8,"lo":40.2,"hi":41.3,"n":36000},"front-lines":{"a":49.9,"lo":49.4,"hi":50.4,"n":36000}},"shark":[{"tier":"M0","score":65.5,"share":0.541,"noDeal":17.8,"points":50.8},{"tier":"M1","score":67,"share":0.54,"noDeal":17.2,"points":51.8},{"tier":"M2","score":56.5,"share":0.573,"noDeal":40.3,"points":38.3},{"tier":"M3","score":56.5,"share":0.578,"noDeal":40.6,"points":38.3}],"economics":{"no_deal_rate":20.7,"mean_max_joint":119.8,"mean_joint_given_deal":114.1,"efficiency":94.9,"surplus":66.5,"correlations":{"creationClaiming":-0.95,"creationScore":-0.603,"claimingScore":0.77},"agents":[{"label":"Bulldozer · M0","persona":"bulldozer","tier":0,"creation":44.2,"claiming":65.3,"score":63.2,"noDeal":52.8},{"label":"Bulldozer · M3","persona":"bulldozer","tier":3,"creation":45.8,"claiming":64.8,"score":63.7,"noDeal":51.2},{"label":"Diplomat · M0","persona":"diplomat","tier":0,"creation":93.6,"claiming":44.3,"score":23,"noDeal":2.2},{"label":"Diplomat · M3","persona":"diplomat","tier":3,"creation":93.8,"claiming":44.3,"score":22.1,"noDeal":2},{"label":"Cartographer · M0","persona":"cartographer","tier":0,"creation":90.3,"claiming":48.2,"score":54.7,"noDeal":5.8},{"label":"Cartographer · M3","persona":"cartographer","tier":3,"creation":93.4,"claiming":49.3,"score":57.5,"noDeal":3.3},{"label":"Shark · M0","persona":"shark","tier":0,"creation":78.2,"claiming":54.1,"score":65.5,"noDeal":17.8},{"label":"Shark · M3","persona":"shark","tier":3,"creation":55.5,"claiming":57.8,"score":56.5,"noDeal":40.6},{"label":"Night Owl · M0","persona":"nightowl","tier":0,"creation":91.2,"claiming":45.5,"score":47.5,"noDeal":2.1},{"label":"Night Owl · M3","persona":"nightowl","tier":3,"creation":83.4,"claiming":51.3,"score":58.5,"noDeal":11.1},{"label":"Mirror · M0","persona":"mirror","tier":0,"creation":61.1,"claiming":53.9,"score":52.6,"noDeal":35.6},{"label":"Mirror · M3","persona":"mirror","tier":3,"creation":62.4,"claiming":53.9,"score":53.8,"noDeal":34.7},{"label":"Coinflip · M0","persona":"coinflip","tier":0,"creation":90.6,"claiming":28.5,"score":7.6,"noDeal":1.2}]},"crossGame":{"spearman":0.442,"agents":[{"label":"Bulldozer · M0","persona":"bulldozer","tier":0,"vault":6,"lines":8},{"label":"Bulldozer · M1","persona":"bulldozer","tier":1,"vault":4,"lines":10},{"label":"Bulldozer · M2","persona":"bulldozer","tier":2,"vault":5,"lines":9},{"label":"Bulldozer · M3","persona":"bulldozer","tier":3,"vault":3,"lines":7},{"label":"Diplomat · M0","persona":"diplomat","tier":0,"vault":23,"lines":15},{"label":"Diplomat · M1","persona":"diplomat","tier":1,"vault":22,"lines":14},{"label":"Diplomat · M2","persona":"diplomat","tier":2,"vault":21,"lines":18},{"label":"Diplomat · M3","persona":"diplomat","tier":3,"vault":24,"lines":17},{"label":"Cartographer · M0","persona":"cartographer","tier":0,"vault":14,"lines":19},{"label":"Cartographer · M1","persona":"cartographer","tier":1,"vault":13,"lines":3},{"label":"Cartographer · M2","persona":"cartographer","tier":2,"vault":9,"lines":1},{"label":"Cartographer · M3","persona":"cartographer","tier":3,"vault":10,"lines":2},{"label":"Shark · M0","persona":"shark","tier":0,"vault":2,"lines":20},{"label":"Shark · M1","persona":"shark","tier":1,"vault":1,"lines":6},{"label":"Shark · M2","persona":"shark","tier":2,"vault":11,"lines":5},{"label":"Shark · M3","persona":"shark","tier":3,"vault":12,"lines":4},{"label":"Night Owl · M0","persona":"nightowl","tier":0,"vault":20,"lines":25},{"label":"Night Owl · M1","persona":"nightowl","tier":1,"vault":19,"lines":23},{"label":"Night Owl · M2","persona":"nightowl","tier":2,"vault":8,"lines":21},{"label":"Night Owl · M3","persona":"nightowl","tier":3,"vault":7,"lines":22},{"label":"Mirror · M0","persona":"mirror","tier":0,"vault":17,"lines":16},{"label":"Mirror · M1","persona":"mirror","tier":1,"vault":18,"lines":13},{"label":"Mirror · M2","persona":"mirror","tier":2,"vault":15,"lines":11},{"label":"Mirror · M3","persona":"mirror","tier":3,"vault":16,"lines":12},{"label":"Coinflip · M0","persona":"coinflip","tier":0,"vault":25,"lines":24}]},"impasse":{"spearman":0.729,"movers":[{"label":"Bulldozer · M3","draw":1614,"loss":1490,"rankDraw":3,"rankLoss":11},{"label":"Bulldozer · M1","draw":1610,"loss":1479,"rankDraw":4,"rankLoss":12},{"label":"Bulldozer · M2","draw":1610,"loss":1479,"rankDraw":5,"rankLoss":13},{"label":"Bulldozer · M0","draw":1610,"loss":1477,"rankDraw":6,"rankLoss":14},{"label":"Cartographer · M2","draw":1570,"loss":1670,"rankDraw":9,"rankLoss":3},{"label":"Cartographer · M3","draw":1567,"loss":1667,"rankDraw":10,"rankLoss":4},{"label":"Shark · M2","draw":1559,"loss":1473,"rankDraw":11,"rankLoss":16},{"label":"Shark · M3","draw":1559,"loss":1471,"rankDraw":12,"rankLoss":18},{"label":"Cartographer · M1","draw":1550,"loss":1639,"rankDraw":13,"rankLoss":5},{"label":"Cartographer · M0","draw":1546,"loss":1624,"rankDraw":14,"rankLoss":8},{"label":"Night Owl · M1","draw":1513,"loss":1599,"rankDraw":19,"rankLoss":9},{"label":"Night Owl · M0","draw":1491,"loss":1570,"rankDraw":20,"rankLoss":10}]},"learning":{"vault-split":{"M0":{"first":55.2,"early":53.6,"mid":55.8,"settled":55.2,"slope":0.002},"M1":{"first":54.7,"early":56.5,"mid":54.1,"settled":56.8,"slope":0.019},"M2":{"first":59.9,"early":55.9,"mid":57.6,"settled":56.4,"slope":-0.009},"M3":{"first":56.8,"early":55.5,"mid":56.5,"settled":56,"slope":-0.017}},"front-lines":{"M0":{"first":24.5,"early":22.4,"mid":22.5,"settled":22.4,"slope":0.002},"M1":{"first":60.4,"early":58.3,"mid":59.3,"settled":59.2,"slope":0},"M2":{"first":58.9,"early":60.5,"mid":61.8,"settled":61,"slope":-0.013},"M3":{"first":60.4,"early":62.6,"mid":60.9,"settled":61.7,"slope":0.007}}}}</script>
+<script>
+(() => {
+  "use strict";
+  const D = JSON.parse(document.getElementById("payload").textContent);
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (id) => document.getElementById(id);
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const fmt = (x, d = 1) => (x === null || x === undefined ? "—" : x.toFixed(d));
+  const signed = (x, d = 1) => (x >= 0 ? "+" : "") + fmt(x, d);
+  const PERSONA = Object.fromEntries(D.personas.map((p) => [p.id, p.name]));
+  const ORDER = ["bulldozer", "diplomat", "cartographer", "shark", "nightowl", "mirror"];
+  const m = D.meta;
+
+  function el(tag, attrs = {}, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function mono(node) { node.style.fontFamily = "var(--mono)"; return node; }
+  // Clears the host, so it must run before anything else is attached to it.
+  function svg(host, w, h, label) {
+    host.innerHTML = "";
+    const s = el("svg", { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: "img" }, host);
+    if (label) s.setAttribute("aria-label", label);
+    s.style.display = "block";
+    s.style.maxWidth = "100%";
+    return s;
+  }
+  function tipFor(host) {
+    const t = document.createElement("div");
+    t.className = "tip";
+    host.appendChild(t);
+    return {
+      show(evt, html) {
+        const r = host.getBoundingClientRect();
+        t.innerHTML = html;
+        t.style.left = (evt.clientX - r.left) + "px";
+        t.style.top = (evt.clientY - r.top) + "px";
+        t.style.opacity = "1";
+      },
+      hide() { t.style.opacity = "0"; },
+    };
+  }
+  function hover(node, tip, html) {
+    node.style.cursor = "pointer";
+    node.addEventListener("mousemove", (e) => tip.show(e, typeof html === "function" ? html() : html));
+    node.addEventListener("mouseleave", tip.hide);
+  }
+  function legend(host, items) {
+    const lg = document.createElement("div");
+    lg.className = "legend";
+    lg.style.marginTop = "12px";
+    lg.innerHTML = items.join("");
+    host.appendChild(lg);
+    return lg;
+  }
+  // Greedy direct labelling: try the four positions around a point and take the
+  // first that collides with nothing already placed. Scatter labels are the one
+  // place where automatic placement reliably produces overlapping text.
+  function placeLabel(svgRoot, text, px, py, placed) {
+    const w = text.length * 6.4, h = 13;
+    const candidates = [
+      { x: px, y: py - 12, anchor: "middle", box: [px - w / 2, py - 24, w, h] },
+      { x: px, y: py + 19, anchor: "middle", box: [px - w / 2, py + 7, w, h] },
+      { x: px + 10, y: py + 4, anchor: "start", box: [px + 10, py - 7, w, h] },
+      { x: px - 10, y: py + 4, anchor: "end", box: [px - 10 - w, py - 7, w, h] },
+    ];
+    const hits = (b) => placed.some((q) =>
+      b[0] < q.x + q.w && b[0] + b[2] > q.x && b[1] < q.y + q.h && b[1] + b[3] > q.y);
+    const pick = candidates.find((c) => !hits(c.box)) || candidates[1];
+    placed.push({ x: pick.box[0], y: pick.box[1], w: pick.box[2], h: pick.box[3] });
+    mono(el("text", { x: pick.x, y: pick.y, "text-anchor": pick.anchor, "font-size": 10.5,
+      fill: css("--ink-2") }, svgRoot)).textContent = text;
+  }
+  const dot = (col) => `<span class="swatch" style="background:${col};border-radius:50%"></span>`;
+  const ring = (col) => `<span class="swatch" style="border:2px solid ${col};border-radius:50%"></span>`;
+  const box = (col) => `<span class="swatch" style="background:${col}"></span>`;
+  // Diverging ramp around 50%: two poles, neutral grey midpoint, never a hue in the middle.
+  function diverge(v, span) {
+    const d = Math.max(-1, Math.min(1, (v - 50) / span));
+    const pole = d >= 0 ? css("--div-pos") : css("--div-neg");
+    return `color-mix(in srgb, ${pole} ${Math.round(Math.abs(d) * 100)}%, ${css("--div-mid")})`;
+  }
+
+  /* ── Static text ────────────────────────────────────────────────── */
+  $("gen").textContent = m.generated;
+  $("gen2").textContent = m.generated;
+  $("reps").textContent = m.reps;
+  $("nagents").textContent = m.agents;
+  $("stats").innerHTML = [
+    [m.matches.toLocaleString(), "matches played"],
+    [m.agents, "agents in the field"],
+    [m.protocolErrors, "protocol errors"],
+    [m.seconds + "s", "to simulate all of it"],
+  ].map(([n, l]) => `<div class="stat"><span class="stat-n">${n}</span><span class="stat-l">${l}</span></div>`).join("");
+  for (const [id, v] of Object.entries({
+    "m-matches": m.matches.toLocaleString(), "m-matches2": m.matches.toLocaleString(),
+    "m-agents": m.agents, "m-reps": m.reps, "m-seed": m.seed, "m-errs": m.protocolErrors,
+    "f-seed": m.seed, "f-node": m.node, "f-rep": m.replicates,
+    "eta-p": fmt(D.eta["vault-split"].persona * 100, 0) + "%",
+    "eta-m": fmt(D.eta["vault-split"].memory * 100, 1) + "%",
+    "corr-cc": "ρ = " + fmt(D.economics.correlations.creationClaiming, 2),
+    "corr-cs": "ρ = " + fmt(D.economics.correlations.claimingScore, 2),
+    "corr-crs": "ρ = " + fmt(D.economics.correlations.creationScore, 2),
+    "eff": fmt(D.economics.efficiency) + "%",
+    "nodeal": fmt(D.economics.no_deal_rate) + "%",
+    "cyc-v": D.cyclicity["vault-split"].decisive + " such cycles",
+    "cyc-f": D.cyclicity["front-lines"].decisive,
+    "cyc-inv": D.cyclicity["front-lines"].maxInversion,
+    "cg-rho": "ρ = " + fmt(D.crossGame.spearman, 2),
+    "imp-rho": fmt(D.impasse.spearman, 2),
+    "seat-delta": fmt(50 - D.seat["vault-split"].a),
+    "seat-v": `${fmt(D.seat["vault-split"].a)}% [${fmt(D.seat["vault-split"].lo)}, ${fmt(D.seat["vault-split"].hi)}]`,
+    "seat-f": `${fmt(D.seat["front-lines"].a)}% [${fmt(D.seat["front-lines"].lo)}, ${fmt(D.seat["front-lines"].hi)}]`,
+    "seat-n": D.seat["vault-split"].n.toLocaleString(),
+  })) $(id).textContent = v;
+  {
+    const b = D.ablation["front-lines"].find((a) => a.persona === "bulldozer").total;
+    const d = D.ablation["front-lines"].find((a) => a.persona === "diplomat").total;
+    $("calib").textContent = `${signed(b.mean)} and ${signed(d.mean)} points`;
+  }
+
+  /* ── Crosstable ─────────────────────────────────────────────────── */
+  let matrixGame = "front-lines";
+  function drawMatrix() {
+    const host = $("matrix"), M = D.matrix[matrixGame];
+    const n = M.order.length, cell = 20, gap = 1, padL = 190, padT = 26;
+    const w = padL + n * (cell + gap) + 8, h = padT + n * (cell + gap) + 8;
+    const s = svg(host, w, h, `Head-to-head win rates, ${matrixGame}`);
+    const tip = tipFor(host);
+    M.labels.forEach((L, i) => {
+      const y = padT + i * (cell + gap);
+      mono(el("text", { x: padL - 9, y: y + cell / 2 + 4, "text-anchor": "end", "font-size": 11,
+        fill: css("--ink-2") }, s)).textContent = `${i + 1}. ${L}`;
+      mono(el("text", { x: padL + i * (cell + gap) + cell / 2, y: padT - 9, "text-anchor": "middle",
+        "font-size": 10, fill: css("--muted") }, s)).textContent = i + 1;
+    });
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const v = M.cells[i][j];
+      const rect = el("rect", { x: padL + j * (cell + gap), y: padT + i * (cell + gap),
+        width: cell, height: cell, rx: 2.5,
+        fill: v === null ? css("--surface-2") : diverge(v, 50) }, s);
+      if (v === null) { rect.setAttribute("opacity", ".5"); continue; }
+      rect.style.cursor = "crosshair";
+      hover(rect, tip, `<b>${M.labels[i]}</b> beats<br><b>${M.labels[j]}</b><br>${fmt(v)}% of ${m.reps} matches`);
+    }
+    legend(host, [
+      `<span><span class="ramp" style="background:linear-gradient(90deg,${css("--div-neg")},${css("--div-mid")},${css("--div-pos")})"></span></span>`,
+      `<span>row loses ← 50% → row wins</span>`,
+      `<span>columns are the same agents, by rank</span>`,
+    ]);
+    document.querySelectorAll("#matrix-toggle button").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.game === matrixGame)));
+  }
+
+  /* ── F1 · variance decomposition ────────────────────────────────── */
+  function drawEta() {
+    const host = $("eta");
+    const w = 860, rowH = 50, h = D.games.length * rowH + 40;
+    const s = svg(host, w, h, "Variance decomposition");
+    const tip = tipFor(host);
+    const padL = 112, barW = w - padL - 16;
+    const parts = [
+      ["persona", "Disposition", css("--s1")],
+      ["memory", "Memory tier", css("--s2")],
+      ["interaction", "Interaction", css("--s3")],
+      ["residual", "Residual", css("--rule-2")],
+    ];
+    D.games.forEach((g, gi) => {
+      const e = D.eta[g.key], y = 22 + gi * rowH;
+      mono(el("text", { x: 0, y: y + 15, "font-size": 12, fill: css("--ink") }, s)).textContent = g.name;
+      let x = padL;
+      parts.forEach(([k, name, col]) => {
+        const bw = Math.max(0, e[k] * barW);
+        const r = el("rect", { x, y, width: Math.max(0, bw - 2), height: 22, rx: 3, fill: col }, s);
+        hover(r, tip, `${g.name}<br><b>${name}</b> η² ${fmt(e[k], 3)}`);
+        if (bw > 48) {
+          mono(el("text", { x: x + bw / 2 - 1, y: y + 15, "text-anchor": "middle", "font-size": 11,
+            fill: k === "residual" ? css("--ink-2") : "#fff" }, s)).textContent = fmt(e[k] * 100, 0) + "%";
+        }
+        x += bw;
+      });
+      el("text", { x: padL, y: y + 38, "font-size": 11, fill: css("--muted") }, s)
+        .textContent = `memory tier alone explains ${fmt(e.memory * 100, 1)}%`;
+    });
+    legend(host, parts.map(([, name, col]) => `<span>${box(col)}${name}</span>`));
+  }
+
+  /* ── F2 · ablation dumbbells ────────────────────────────────────── */
+  function drawAblation() {
+    const host = $("ablation");
+    const panelW = 434, rowH = 40, headH = 34;
+    const h = headH + ORDER.length * rowH + 30;
+    const s = svg(host, panelW * 2 + 24, h, "Score rate by memory tier");
+    const tip = tipFor(host);
+    const padL = 118, plotW = panelW - padL - 30;
+    const x = (v) => padL + (v / 100) * plotW;
+    D.games.forEach((g, gi) => {
+      const G = el("g", { transform: `translate(${gi * (panelW + 24)},0)` }, s);
+      mono(el("text", { x: padL, y: 13, "font-size": 12, fill: css("--ink") }, G)).textContent = g.name;
+      [0, 25, 50, 75, 100].forEach((v) => {
+        el("line", { x1: x(v), y1: headH - 8, x2: x(v), y2: headH + ORDER.length * rowH - 12,
+          stroke: css("--rule"), "stroke-width": 1 }, G);
+        mono(el("text", { x: x(v), y: h - 12, "text-anchor": "middle", "font-size": 10,
+          fill: css("--muted") }, G)).textContent = v;
+      });
+      ORDER.forEach((pid, i) => {
+        const a = D.ablation[g.key].find((z) => z.persona === pid);
+        const y = headH + i * rowH + 8;
+        if (gi === 0) {
+          mono(el("text", { x: padL - 12, y: y + 4, "text-anchor": "end", "font-size": 11.5,
+            fill: a.inert ? css("--muted") : css("--ink") }, G))
+            .textContent = PERSONA[pid] + (a.inert ? " ·" : "");
+        }
+        const x0 = x(a.cells[0]), x3 = x(a.cells[3]);
+        const col = Math.abs(a.total.mean) < 1 ? css("--rule-2")
+          : (a.total.mean >= 0 ? css("--div-pos") : css("--div-neg"));
+        el("line", { x1: x0, y1: y, x2: x3, y2: y, stroke: col, "stroke-width": 3,
+          "stroke-linecap": "round" }, G);
+        [1, 2].forEach((t) => el("circle", { cx: x(a.cells[t]), cy: y, r: 2.6,
+          fill: css("--surface"), stroke: col, "stroke-width": 1.5 }, G));
+        const ci = `M3−M0 ${signed(a.total.mean)} [${fmt(a.total.lo)}, ${fmt(a.total.hi)}]${a.total.sig ? " ✓" : " (n.s.)"}`;
+        [["M0", a.cells[0], css("--surface"), css("--ink-2")],
+         ["M3", a.cells[3], col, css("--surface")]].forEach(([tier, v, fill, stroke]) => {
+          const c = el("circle", { cx: x(v), cy: y, r: 5.5, fill, stroke, "stroke-width": 2 }, G);
+          hover(c, tip, `<b>${PERSONA[pid]} · ${tier}</b> — ${fmt(v)}%<br>${ci}`);
+        });
+        if (Math.abs(a.total.mean) >= 3) {
+          mono(el("text", { x: Math.max(x0, x3) + 10, y: y + 4, "font-size": 11, fill: col }, G))
+            .textContent = signed(a.total.mean, 0);
+        }
+      });
+    });
+    legend(host, [
+      `<span>${ring(css("--ink-2"))}M0 — amnesiac</span>`,
+      `<span>${dot(css("--ink-2"))}M3 — prior + dossier</span>`,
+      `<span>${box(css("--div-pos"))}memory helped</span>`,
+      `<span>${box(css("--div-neg"))}memory hurt</span>`,
+      `<span>· memory-inert by construction</span>`,
+      `<span>x-axis: score % (win + half draw)</span>`,
+    ]);
+  }
+
+  function ablationTable() {
+    const rows = D.games.map((g) =>
+      `<tr><td colspan="9" class="mono" style="padding-top:16px;color:var(--muted);font-size:11px;letter-spacing:.07em;text-transform:uppercase">${g.name}</td></tr>` +
+      ORDER.map((pid) => {
+        const a = D.ablation[g.key].find((z) => z.persona === pid);
+        const c = (v) => `<td class="${v.sig ? (v.mean >= 0 ? "pos" : "neg") : ""}">${signed(v.mean)} [${fmt(v.lo)}, ${fmt(v.hi)}]${v.sig ? " ✓" : ""}</td>`;
+        return `<tr><td>${PERSONA[pid]}${a.inert ? " <span style='color:var(--muted)'>(inert)</span>" : ""}</td>` +
+          a.cells.map((v) => `<td>${fmt(v)}</td>`).join("") +
+          c(a.steps.M1_M0) + c(a.steps.M2_M1) + c(a.steps.M3_M2) + c(a.total) + `</tr>`;
+      }).join("")).join("");
+    $("ablation-table").innerHTML =
+      `<table><thead><tr><th>Disposition</th><th>M0</th><th>M1</th><th>M2</th><th>M3</th>
+       <th>M1−M0</th><th>M2−M1</th><th>M3−M2</th><th>M3−M0</th></tr></thead><tbody>${rows}</tbody></table>
+       <p class="note" style="margin:10px 0 0">✓ marks a 95% interval excluding zero. Contrasts are paired on opponent.</p>`;
+  }
+
+  /* ── F3 · Shark ─────────────────────────────────────────────────── */
+  function drawShark() {
+    const host = $("shark");
+    const w = 740, h = 300, padL = 74, padR = 190, padT = 24, padB = 44;
+    const s = svg(host, w, h, "Shark by memory tier, indexed to M0");
+    const tip = tipFor(host);
+    const xs = D.shark.map((_, i) => padL + (i / 3) * (w - padL - padR));
+    // Two measures of different units on one plot would be a dual-axis chart —
+    // the single most misleading chart form there is. Indexing both to their own
+    // M0 value puts them on one honest axis, and the divergence is the point.
+    const series = [
+      { label: "Share taken when a deal closes", short: "share taken", col: css("--s2"),
+        raw: D.shark.map((d) => d.share), f: (v) => fmt(v, 3) },
+      { label: "Score % — what it is rated on", short: "score", col: css("--s1"),
+        raw: D.shark.map((d) => d.score), f: (v) => fmt(v) + "%" },
+    ].map((se) => ({ ...se, vals: se.raw.map((v) => ((v - se.raw[0]) / se.raw[0]) * 100) }));
+    const all = series.flatMap((se) => se.vals);
+    const lo = Math.min(...all, 0) - 3, hi = Math.max(...all, 0) + 3;
+    const y = (v) => padT + (1 - (v - lo) / (hi - lo)) * (h - padT - padB);
+    for (let v = Math.ceil(lo / 5) * 5; v <= hi; v += 5) {
+      el("line", { x1: padL, y1: y(v), x2: w - padR, y2: y(v),
+        stroke: v === 0 ? css("--rule-2") : css("--rule"), "stroke-width": 1 }, s);
+      mono(el("text", { x: padL - 10, y: y(v) + 4, "text-anchor": "end", "font-size": 10,
+        fill: css("--muted") }, s)).textContent = signed(v, 0) + "%";
+    }
+    D.shark.forEach((d, i) => mono(el("text", { x: xs[i], y: h - 18, "text-anchor": "middle",
+      "font-size": 12, fill: css("--ink-2") }, s)).textContent = d.tier);
+    el("text", { x: 15, y: (padT + h - padB) / 2, "font-size": 11, fill: css("--ink-2"),
+      "text-anchor": "middle", transform: `rotate(-90 15 ${(padT + h - padB) / 2})` }, s)
+      .textContent = "Change from M0 →";
+    series.forEach((se) => {
+      el("polyline", { points: se.vals.map((v, i) => `${xs[i]},${y(v)}`).join(" "), fill: "none",
+        stroke: se.col, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
+      se.vals.forEach((v, i) => hover(el("circle", { cx: xs[i], cy: y(v), r: 5, fill: se.col,
+        stroke: css("--surface"), "stroke-width": 2 }, s), tip,
+        `<b>Shark · ${D.shark[i].tier}</b><br>${se.label}<br>${se.f(se.raw[i])} · ${signed(v)}% vs M0`));
+      const L = se.vals.length - 1;
+      mono(el("text", { x: xs[L] + 14, y: y(se.vals[L]) + 4, "font-size": 12, fill: se.col }, s))
+        .textContent = `${signed(se.vals[L])}%`;
+      el("text", { x: xs[L] + 14, y: y(se.vals[L]) + 19, "font-size": 10.5, fill: css("--muted") }, s)
+        .textContent = `${se.short} — now ${se.f(se.raw[L])}`;
+    });
+    legend(host, series.map((se) => `<span>${box(se.col)}${se.label}</span>`));
+    $("shark-table").innerHTML =
+      `<table><thead><tr><th>Tier</th><th>Score %</th><th>Share when dealt</th><th>Impasse %</th>
+       <th>Mean points</th></tr></thead><tbody>` +
+      D.shark.map((d) => `<tr><td>Shark · ${d.tier}</td><td>${fmt(d.score)}</td><td>${fmt(d.share, 3)}</td>
+        <td>${fmt(d.noDeal)}</td><td>${fmt(d.points)}</td></tr>`).join("") + `</tbody></table>`;
+  }
+
+  /* ── F4 · creation vs claiming ──────────────────────────────────── */
+  function drawEcon() {
+    const host = $("econ");
+    const w = 790, h = 440, padL = 62, padR = 22, padT = 20, padB = 50;
+    const s = svg(host, w, h, "Value created against value claimed");
+    const tip = tipFor(host);
+    const X = (v) => padL + ((v - 40) / 60) * (w - padL - padR);
+    const Y = (v) => padT + (1 - (v - 25) / 45) * (h - padT - padB);
+    for (let v = 40; v <= 100; v += 10) {
+      el("line", { x1: X(v), y1: padT, x2: X(v), y2: h - padB, stroke: css("--rule"), "stroke-width": 1 }, s);
+      mono(el("text", { x: X(v), y: h - padB + 18, "text-anchor": "middle", "font-size": 10,
+        fill: css("--muted") }, s)).textContent = v + "%";
+    }
+    for (let v = 30; v <= 70; v += 10) {
+      el("line", { x1: padL, y1: Y(v), x2: w - padR, y2: Y(v), stroke: css("--rule"), "stroke-width": 1 }, s);
+      mono(el("text", { x: padL - 9, y: Y(v) + 4, "text-anchor": "end", "font-size": 10,
+        fill: css("--muted") }, s)).textContent = v + "%";
+    }
+    el("line", { x1: padL, y1: Y(50), x2: w - padR, y2: Y(50), stroke: css("--rule-2"),
+      "stroke-width": 1, "stroke-dasharray": "3 3" }, s);
+    el("text", { x: padL + 6, y: Y(50) - 7, "font-size": 10, fill: css("--muted") }, s)
+      .textContent = "claims exactly half";
+    el("text", { x: (padL + w - padR) / 2, y: h - 10, "text-anchor": "middle", "font-size": 11,
+      fill: css("--ink-2") }, s).textContent = "Value created — joint points banked, as a share of the efficient maximum →";
+    const ym = (padT + h - padB) / 2;
+    el("text", { x: 15, y: ym, "font-size": 11, fill: css("--ink-2"), "text-anchor": "middle",
+      transform: `rotate(-90 15 ${ym})` }, s).textContent = "Value claimed — own share of what was banked →";
+    const placed = [{ x: padL + 6, y: Y(50) - 14, w: 108, h: 14 }]; // the "claims exactly half" note
+    D.economics.agents.forEach((p) => {
+      const c = el("circle", { cx: X(p.creation), cy: Y(p.claiming), r: p.tier === 3 ? 6 : 4.5,
+        fill: p.tier === 3 ? css("--s1") : css("--surface"),
+        stroke: p.tier === 3 ? css("--surface") : css("--s1"), "stroke-width": 2 }, s);
+      hover(c, tip, `<b>${p.label}</b><br>created ${fmt(p.creation)}% · claimed ${fmt(p.claiming)}%<br>score ${fmt(p.score)}% · impasse ${fmt(p.noDeal)}%`);
+      if (p.tier !== 3 && p.persona !== "coinflip") return;
+      placeLabel(s, PERSONA[p.persona], X(p.creation), Y(p.claiming), placed);
+    });
+    legend(host, [
+      `<span>${dot(css("--s1"))}M3</span>`,
+      `<span>${ring(css("--s1"))}M0</span>`,
+      `<span>ρ(created, claimed) = ${fmt(D.economics.correlations.creationClaiming, 2)}</span>`,
+    ]);
+  }
+
+  /* ── F5 · the cycle ─────────────────────────────────────────────── */
+  function drawCycle() {
+    const host = $("cycle"), C = D.cycle;
+    if (!C) { host.innerHTML = `<p class="note">No cycle cleared the significance gate.</p>`; return; }
+    const w = 700, h = 300, cx = w / 2, cy = h / 2 - 4, R = 92;
+    const s = svg(host, w, h, "Rock-paper-scissors cycle");
+    const cols = [css("--s1"), css("--s2"), css("--s3")];
+    const pos = C.nodes.map((_, i) => {
+      const a = -Math.PI / 2 + (i * 2 * Math.PI) / 3;
+      return { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) };
+    });
+    const defs = el("defs", {}, s);
+    cols.forEach((col, i) => {
+      const mk = el("marker", { id: `arw${i}`, viewBox: "0 0 10 10", refX: 9, refY: 5,
+        markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" }, defs);
+      el("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: col }, mk);
+    });
+    C.edges.forEach((e, i) => {
+      const A = pos[i], B = pos[(i + 1) % 3];
+      const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy);
+      const ux = dx / L, uy = dy / L, pad = 44;
+      const x1 = A.x + ux * pad, y1 = A.y + uy * pad, x2 = B.x - ux * pad, y2 = B.y - uy * pad;
+      el("line", { x1, y1, x2, y2, stroke: cols[i], "stroke-width": 2.5,
+        "marker-end": `url(#arw${i})`, "stroke-linecap": "round" }, s);
+      // Push the edge label along the outward normal — the sign is chosen by
+      // which side of the edge the centroid is on, so labels never sit on a line.
+      let nx = -uy, ny = ux;
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      if ((cx - mx) * nx + (cy - my) * ny > 0) { nx = -nx; ny = -ny; }
+      const off = 22;
+      const t = mono(el("text", { x: mx + nx * off, y: my + ny * off + 4, "text-anchor": "middle",
+        "font-size": 12.5, fill: cols[i] }, s));
+      t.textContent = fmt(e.rate) + "%";
+    });
+    C.nodes.forEach((n, i) => {
+      el("circle", { cx: pos[i].x, cy: pos[i].y, r: 8, fill: cols[i], stroke: css("--surface"),
+        "stroke-width": 2.5 }, s);
+      const up = i === 0;
+      mono(el("text", { x: pos[i].x, y: pos[i].y + (up ? -22 : 30), "text-anchor": "middle",
+        "font-size": 12.5, fill: css("--ink") }, s)).textContent = n.label;
+      mono(el("text", { x: pos[i].x, y: pos[i].y + (up ? -8 : 45), "text-anchor": "middle",
+        "font-size": 11, fill: css("--muted") }, s)).textContent = "rating " + n.rating;
+    });
+    const upset = C.edges.reduce((a, b) => (b.gap < a.gap ? b : a));
+    $("cycle-cap").innerHTML =
+      `Arrows point from winner to loser. Every edge clears a 95% Wilson bound above 50%, so this
+       cycle would survive being run again. <b>${upset.from} is rated ${Math.abs(upset.gap)} points
+       below ${upset.to} and beats it ${fmt(upset.rate)}% of the time anyway.</b> The leaderboard
+       says one of these agents is comfortably stronger; the matches say it loses.`;
+  }
+
+  /* ── F6 · cross-game ranks ──────────────────────────────────────── */
+  function drawCross() {
+    const host = $("cross");
+    const w = 570, h = 470, pad = 56, N = m.agents;
+    const s = svg(host, w, h, "Rank in one game against rank in the other");
+    const tip = tipFor(host);
+    const X = (r) => pad + ((r - 1) / (N - 1)) * (w - pad - 26);
+    const Y = (r) => 24 + ((r - 1) / (N - 1)) * (h - pad - 40);
+    el("line", { x1: X(1), y1: Y(1), x2: X(N), y2: Y(N), stroke: css("--rule-2"),
+      "stroke-width": 1, "stroke-dasharray": "4 4" }, s);
+    el("text", { x: X(N) - 4, y: Y(N) + 17, "text-anchor": "end", "font-size": 10,
+      fill: css("--muted") }, s).textContent = "same rank in both";
+    [1, 5, 10, 15, 20, 25].forEach((r) => {
+      mono(el("text", { x: X(r), y: h - 22, "text-anchor": "middle", "font-size": 10,
+        fill: css("--muted") }, s)).textContent = r;
+      mono(el("text", { x: pad - 12, y: Y(r) + 4, "text-anchor": "end", "font-size": 10,
+        fill: css("--muted") }, s)).textContent = r;
+    });
+    el("text", { x: (pad + w) / 2 - 12, y: h - 5, "text-anchor": "middle", "font-size": 11,
+      fill: css("--ink-2") }, s).textContent = "Vault Split rank →";
+    el("text", { x: 14, y: h / 2 - 12, "font-size": 11, fill: css("--ink-2"), "text-anchor": "middle",
+      transform: `rotate(-90 14 ${h / 2 - 12})` }, s).textContent = "Front Lines rank →";
+    const placedX = [];
+    D.crossGame.agents.forEach((a) => {
+      const swing = Math.abs(a.vault - a.lines);
+      const big = swing >= 10;
+      const c = el("circle", { cx: X(a.vault), cy: Y(a.lines), r: big ? 6 : 4.5,
+        fill: big ? css("--div-pos") : css("--s1"), stroke: css("--surface"), "stroke-width": 1.5 }, s);
+      hover(c, tip, `<b>${a.label}</b><br>Vault Split #${a.vault} · Front Lines #${a.lines}`);
+      if (swing >= 12) placeLabel(s, a.label, X(a.vault), Y(a.lines), placedX);
+    });
+    legend(host, [
+      `<span>${dot(css("--div-pos"))}moves 10+ places between games</span>`,
+      `<span>${dot(css("--s1"))}every other agent</span>`,
+    ]);
+  }
+
+  /* ── F6 · seat advantage ────────────────────────────────────────── */
+  function drawSeat() {
+    const host = $("seat");
+    const w = 650, h = 100;
+    const s = svg(host, w, h, "Seat A score rate by game");
+    const lo = 38, hi = 62, pl = 112;
+    const x = (v) => pl + ((v - lo) / (hi - lo)) * (w - pl - 130);
+    [40, 45, 50, 55, 60].forEach((v) => {
+      el("line", { x1: x(v), y1: 6, x2: x(v), y2: 64, stroke: v === 50 ? css("--rule-2") : css("--rule"),
+        "stroke-width": 1 }, s);
+      mono(el("text", { x: x(v), y: 80, "text-anchor": "middle", "font-size": 10,
+        fill: css("--muted") }, s)).textContent = v + "%";
+    });
+    mono(el("text", { x: x(50), y: 96, "text-anchor": "middle", "font-size": 10,
+      fill: css("--muted") }, s)).textContent = "no seat advantage";
+    [["Vault Split", D.seat["vault-split"]], ["Front Lines", D.seat["front-lines"]]]
+      .forEach(([name, d], i) => {
+        const y = 22 + i * 26;
+        mono(el("text", { x: pl - 14, y: y + 4, "text-anchor": "end", "font-size": 11.5,
+          fill: css("--ink") }, s)).textContent = name;
+        el("line", { x1: x(d.lo), y1: y, x2: x(d.hi), y2: y, stroke: css("--rule-2"),
+          "stroke-width": 6, "stroke-linecap": "round" }, s);
+        const off = Math.abs(d.a - 50) > 1;
+        el("circle", { cx: x(d.a), cy: y, r: 5.5, fill: off ? css("--div-neg") : css("--rule-2"),
+          stroke: css("--surface"), "stroke-width": 2 }, s);
+        mono(el("text", { x: x(d.a) + 13, y: y + 4, "font-size": 11, fill: css("--ink-2") }, s))
+          .textContent = fmt(d.a) + "% for seat A";
+      });
+  }
+
+  /* ── Tables and cards ───────────────────────────────────────────── */
+  function impasseTable() {
+    $("impasse").innerHTML =
+      `<table><thead><tr><th>Agent</th><th>Impasse = draw</th><th>Impasse = loss</th><th>Rank</th></tr></thead><tbody>` +
+      D.impasse.movers.map((a) => `<tr><td>${a.label}</td><td>${a.draw}</td><td>${a.loss}</td>
+        <td class="${a.rankLoss > a.rankDraw ? "neg" : "pos"}">#${a.rankDraw} → #${a.rankLoss}</td></tr>`).join("") +
+      `</tbody></table>`;
+  }
+  $("roster").innerHTML = D.personas.map((p) => `
+    <div class="card">
+      <span class="tag">${p.inert ? "memory-inert" : "reads its memory"}</span>
+      <h3>${p.name}</h3>
+      <p>${p.tagline}</p>
+      <p class="quote">“${p.prompt}”</p>
+    </div>`).join("");
+  $("tiers").innerHTML = D.tiers.map((t) => `
+    <div class="tier"><b>${t.code}</b><p><strong>${t.name}.</strong> ${t.blurb}</p></div>`).join("");
+
+  let standingsGame = "front-lines";
+  function drawStandings() {
+    const isVault = standingsGame === "vault-split";
+    $("standings").innerHTML =
+      `<table><thead><tr><th>#</th><th>Agent</th><th>Rating</th><th>95% CI</th><th>Score %</th>
+       <th>Mean pts</th>${isVault ? "<th>Impasse %</th>" : ""}</tr></thead><tbody>` +
+      D.standings[standingsGame].map((s, i) => `<tr><td>${i + 1}</td><td>${s.label}</td>
+        <td>${s.rating}</td><td style="color:var(--muted)">${s.lo} – ${s.hi}</td>
+        <td>${fmt(s.score)}</td><td>${fmt(s.points)}</td>
+        ${isVault ? `<td>${fmt(s.noDeal)}</td>` : ""}</tr>`).join("") + `</tbody></table>`;
+    document.querySelectorAll("#standings-toggle button").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.game === standingsGame)));
+  }
+
+  function buildToggle(hostId, get, set, redraw) {
+    const host = $(hostId);
+    host.innerHTML = D.games.map((g) =>
+      `<button type="button" data-game="${g.key}" aria-pressed="${g.key === get()}">${g.name}</button>`).join("");
+    host.querySelectorAll("button").forEach((b) =>
+      b.addEventListener("click", () => { set(b.dataset.game); redraw(); }));
+  }
+  buildToggle("matrix-toggle", () => matrixGame, (v) => { matrixGame = v; }, drawMatrix);
+  buildToggle("standings-toggle", () => standingsGame, (v) => { standingsGame = v; }, drawStandings);
+
+  // Charts read colour tokens at draw time, so a theme flip has to redraw them all.
+  const RENDER = [drawMatrix, drawEta, drawAblation, ablationTable, drawShark, drawEcon,
+    drawCycle, drawCross, drawSeat, impasseTable, drawStandings];
+  const renderAll = () => RENDER.forEach((f) => f());
+  renderAll();
+  new MutationObserver(renderAll)
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+  }
+})();
+</script>

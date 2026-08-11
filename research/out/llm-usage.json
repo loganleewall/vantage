@@ -1,0 +1,15 @@
+{
+  "calls": 2863,
+  "input": 2354670,
+  "output": 445309,
+  "cacheWrite": 1143635,
+  "cacheRead": 3650431,
+  "retries": 0,
+  "refusals": 0,
+  "schemaFailures": 3,
+  "cache_read_share_pct": 51.1,
+  "tokens_per_call": 2497,
+  "output_per_call": 156,
+  "cost_usd": 12.7516,
+  "cost_per_call_usd": 0.00445
+}

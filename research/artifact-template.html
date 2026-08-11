@@ -1,0 +1,1233 @@
+<title>Does memory make an agent better? — a 72,000-match study</title>
+
+<style>
+/* ── Tokens ──────────────────────────────────────────────────────────────
+   Design direction: a tournament results bulletin. The page chrome is
+   deliberately colourless — every saturated hue on the page belongs to a
+   chart, so a coloured pixel always means data. Neutrals carry a blue bias
+   so they read as chosen rather than inherited. Type pairs a monospace
+   display/data face (crosstables, seeds, ratings) with a humanist sans for
+   running prose. */
+:root {
+  color-scheme: light;
+  --paper:        #eff1f4;
+  --surface:      #fbfbfc;
+  --surface-2:    #e7eaef;
+  --ink:          #14161c;
+  --ink-2:        #39404e;
+  --muted:        #656d7d;
+  --rule:         #d8dce4;
+  --rule-2:       #c2c8d3;
+  --accent:       #4a3aa7;
+
+  /* Data. Diverging pair (blue ↔ red, grey midpoint) carries polarity;
+     three categorical slots carry identity. Validated with the skill's
+     validator against this surface, light and dark. */
+  --s1: #2a78d6;
+  --s2: #eb6834;
+  --s3: #1baf7a;
+  --div-pos: #d03b3b;
+  --div-neg: #2a78d6;
+  --div-mid: #eceef2;
+
+  --shadow: 0 1px 2px rgba(20,22,28,.05), 0 8px 24px -12px rgba(20,22,28,.18);
+
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --measure: 66ch;
+  --wide: 1120px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper:     #0d1016;
+    --surface:   #181c24;
+    --surface-2: #212734;
+    --ink:       #e9ebf1;
+    --ink-2:     #b8c0cf;
+    --muted:     #8d95a6;
+    --rule:      #262d3a;
+    --rule-2:    #333c4c;
+    --accent:    #9085e9;
+    --s1: #3987e5;
+    --s2: #d95926;
+    --s3: #199e70;
+    --div-pos: #e05a5a;
+    --div-neg: #3987e5;
+    --div-mid: #232a36;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper:     #0d1016;
+  --surface:   #181c24;
+  --surface-2: #212734;
+  --ink:       #e9ebf1;
+  --ink-2:     #b8c0cf;
+  --muted:     #8d95a6;
+  --rule:      #262d3a;
+  --rule-2:    #333c4c;
+  --accent:    #9085e9;
+  --s1: #3987e5;
+  --s2: #d95926;
+  --s3: #199e70;
+  --div-pos: #e05a5a;
+  --div-neg: #3987e5;
+  --div-mid: #232a36;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* ── Layout ─────────────────────────────────────────────────────────── */
+.wrap { max-width: var(--wide); margin: 0 auto; padding: 0 24px; }
+.col  { max-width: var(--measure); }
+section { padding-block: 8px; }
+p, ul, ol { max-width: var(--measure); }
+.stack { display: flex; flex-direction: column; gap: 18px; }
+
+/* ── Type ───────────────────────────────────────────────────────────── */
+h1, h2, h3, .mono, th, td, .eyebrow, .stat-n, .tag, button, .legend, figcaption b {
+  font-family: var(--mono);
+}
+h1 {
+  font-size: clamp(30px, 4.6vw, 52px);
+  line-height: 1.06;
+  letter-spacing: -.028em;
+  font-weight: 600;
+  margin: 0;
+  text-wrap: balance;
+}
+h2 {
+  font-size: clamp(21px, 2.5vw, 27px);
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  font-weight: 600;
+  margin: 0 0 4px;
+  text-wrap: balance;
+}
+h3 {
+  font-size: 15px; font-weight: 600; letter-spacing: -.01em;
+  margin: 0 0 6px;
+}
+.eyebrow {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--muted);
+  margin: 0;
+}
+.lede { font-size: 20px; line-height: 1.5; color: var(--ink-2); max-width: 60ch; }
+.note { font-size: 14.5px; color: var(--muted); line-height: 1.6; }
+strong { font-weight: 650; color: var(--ink); }
+a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+code {
+  font-family: var(--mono); font-size: .88em;
+  background: var(--surface-2); padding: 1px 5px; border-radius: 4px;
+}
+
+/* ── Masthead ───────────────────────────────────────────────────────── */
+.masthead {
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+}
+.masthead .wrap {
+  display: flex; align-items: baseline; gap: 16px;
+  padding-block: 12px; flex-wrap: wrap;
+}
+.wordmark {
+  font-family: var(--mono); font-weight: 600; font-size: 13px;
+  letter-spacing: .22em; text-transform: uppercase;
+}
+.masthead .note { font-size: 12px; margin-left: auto; }
+
+header.hero { padding: 56px 0 40px; }
+header.hero .stack { gap: 22px; }
+
+/* ── Stat row ───────────────────────────────────────────────────────── */
+.stats {
+  display: grid; gap: 1px; background: var(--rule);
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  border: 1px solid var(--rule); border-radius: 8px; overflow: hidden;
+  max-width: none;
+}
+.stat { background: var(--surface); padding: 14px 16px; }
+.stat-n {
+  font-size: 25px; font-weight: 600; letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums; display: block; line-height: 1.15;
+}
+.stat-l { font-size: 12px; color: var(--muted); margin-top: 2px; display: block; }
+
+/* ── Findings ───────────────────────────────────────────────────────── */
+.finding { padding: 40px 0; border-top: 1px solid var(--rule); }
+.finding-head { display: flex; gap: 18px; align-items: flex-start; }
+.fnum {
+  font-family: var(--mono); font-size: 12px; font-weight: 600;
+  letter-spacing: .1em; color: var(--muted);
+  border: 1px solid var(--rule-2); border-radius: 999px;
+  padding: 3px 9px; flex: none; margin-top: 5px;
+}
+
+/* ── Exhibits ───────────────────────────────────────────────────────── */
+figure {
+  margin: 26px 0 0; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px;
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.fig-head {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 13px 18px; border-bottom: 1px solid var(--rule);
+}
+.fig-head h3 { margin: 0; }
+.fig-body { padding: 18px; position: relative; overflow-x: auto; }
+figcaption {
+  padding: 13px 18px; border-top: 1px solid var(--rule);
+  font-size: 14px; color: var(--muted); line-height: 1.55;
+}
+figcaption b { color: var(--ink-2); font-weight: 600; }
+
+.toggle { display: flex; gap: 0; margin-left: auto; border: 1px solid var(--rule-2); border-radius: 7px; overflow: hidden; }
+.toggle button {
+  font-size: 12px; font-weight: 600; letter-spacing: .04em;
+  padding: 5px 12px; border: 0; background: var(--surface);
+  color: var(--muted); cursor: pointer;
+}
+.toggle button + button { border-left: 1px solid var(--rule-2); }
+.toggle button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+.ramp { width: 92px; height: 11px; border-radius: 3px; flex: none; }
+
+/* ── Tooltip ────────────────────────────────────────────────────────── */
+.tip {
+  position: absolute; pointer-events: none; opacity: 0;
+  transform: translate(-50%, -100%) translateY(-10px);
+  background: var(--ink); color: var(--paper);
+  font-family: var(--mono); font-size: 12px; line-height: 1.45;
+  padding: 7px 10px; border-radius: 6px; white-space: nowrap;
+  z-index: 5; transition: opacity .09s ease;
+}
+.tip b { font-weight: 600; }
+
+/* ── Tables ─────────────────────────────────────────────────────────── */
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 13.5px; width: 100%; }
+th, td {
+  text-align: right; padding: 6px 10px;
+  border-bottom: 1px solid var(--rule);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+th { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+th:first-child, td:first-child { text-align: left; }
+tbody tr:last-child td { border-bottom: 0; }
+td.neg { color: var(--div-neg); }
+td.pos { color: var(--div-pos); }
+
+details { border-top: 1px solid var(--rule); }
+details summary {
+  cursor: pointer; padding: 11px 18px;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .05em;
+  color: var(--muted); list-style: none;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::before { content: "▸ "; }
+details[open] summary::before { content: "▾ "; }
+details summary:hover { color: var(--ink); }
+details .tbl-wrap { padding: 0 18px 18px; }
+
+/* ── Roster ─────────────────────────────────────────────────────────── */
+.roster { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(288px, 1fr)); max-width: none; }
+.card {
+  background: var(--surface); border: 1px solid var(--rule);
+  border-radius: 9px; padding: 15px 16px;
+}
+.card .tag {
+  font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); display: block; margin-bottom: 7px;
+}
+.card p { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); margin: 0; max-width: none; }
+.card .quote {
+  margin-top: 9px; padding-left: 11px; border-left: 2px solid var(--rule-2);
+  font-size: 13px; color: var(--muted); font-style: italic;
+}
+
+.tiers { display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 9px; overflow: hidden; max-width: none; }
+.tier { background: var(--surface); padding: 13px 16px; display: grid; grid-template-columns: 58px 1fr; gap: 14px; align-items: start; }
+.tier b { font-family: var(--mono); font-size: 14px; }
+.tier p { margin: 0; font-size: 14px; color: var(--ink-2); max-width: none; }
+
+footer { border-top: 1px solid var(--rule); margin-top: 48px; padding: 32px 0 64px; }
+
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  header.hero { padding: 36px 0 26px; }
+  .finding { padding: 30px 0; }
+  .finding-head { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+
+<div class="masthead">
+  <div class="wrap">
+    <span class="wordmark">Vantage</span>
+    <span class="note mono">Arena research · <span id="gen"></span></span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="stack">
+      <p class="eyebrow">Agent tournament study</p>
+      <h1>Does memory make an agent better?</h1>
+      <p class="lede">
+        We crossed six strategic dispositions with four tiers of memory, then played every
+        agent against every other agent <span id="reps"></span> times in two games. The
+        honest answer is that the question is malformed — and the way it fails is more
+        useful than a yes.
+      </p>
+      <div class="stats" id="stats"></div>
+      <p class="note">
+        Every match is seeded and reproducible, and runs through the arena's real game
+        plugins. Figures on this page are generated from the same results file as the
+        full paper. <a href="#method">Method and limitations →</a>
+      </p>
+    </div>
+  </header>
+
+  <!-- ── Hero exhibit ───────────────────────────────────────────────── -->
+  <section>
+    <figure>
+      <div class="fig-head">
+        <h3>Every matchup, both directions</h3>
+        <div class="toggle" id="matrix-toggle" role="group" aria-label="Choose game"></div>
+      </div>
+      <div class="fig-body" id="matrix"></div>
+      <figcaption>
+        The crosstable a tournament actually produces. Rows and columns are the same
+        <span id="nagents"></span> agents, ordered by rating; a cell is how often the row agent
+        beats the column agent. <b>Red means the row wins.</b> A leaderboard is one column of
+        summary statistics squeezed out of this square — and in Front Lines the square contains
+        structure no ranking can hold.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ── F1 ─────────────────────────────────────────────────────────── -->
+  <section class="finding">
+    <div class="finding-head">
+      <span class="fnum">F1</span>
+      <div class="stack col">
+        <div>
+          <h2>Memory has almost no main effect</h2>
+          <p class="note">And that is the finding, not a null result.</p>
+        </div>
+        <p>
+          Averaged over the whole population, giving an agent memory does close to nothing.
+          Disposition explains <span id="eta-p"></span> of the variance in how agents do;
+          the memory tier explains <span id="eta-m"></span>.
+        </p>
+        <p>
+          Memory is a <em>capability</em>, not a strategy. An agent whose policy never consults
+          the dossier is unaffected by having one — and half our roster is exactly that agent.
+          What moves is the interaction between the two.
+        </p>
+      </div>
+    </div>
+    <figure>
+      <div class="fig-head"><h3>Where the variance actually lives</h3></div>
+      <div class="fig-body" id="eta"></div>
+      <figcaption>
+        Variance in series-level score attributed to disposition, memory tier, their
+        interaction, and residual. <b>Bulldozer and Diplomat are memory-inert by
+        construction</b> — their policies read nothing but the clock, so M0 and M3 are the same
+        program handed different stores. Their measured M0→M3 change is
+        <span id="calib"></span>, which is what tells us the large effects in F2 are real
+        rather than an artefact of the harness.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ── F2 ─────────────────────────────────────────────────────────── -->
+  <section class="finding">
+    <div class="finding-head">
+      <span class="fnum">F2</span>
+      <div class="stack col">
+        <div>
+          <h2>Which <em>kind</em> of memory pays reverses between the two games</h2>
+          <p class="note">Not a difference of degree — the two games load opposite rungs of the ladder.</p>
+        </div>
+        <p>
+          In the wargame the entire effect is <strong>within-match</strong> memory: watching what
+          the opponent did last round is worth up to 59 points of score rate, and a durable
+          per-opponent dossier on top of that adds nothing measurable. In the bargaining game it
+          is the other way round — within-match memory is worth roughly nothing and the dossier
+          carries the effect.
+        </p>
+        <p>
+          The mechanism is what persists. <strong>Front Lines reshuffles everything worth knowing
+          between matches</strong> — which front is worth five changes every time — so there is
+          nothing to carry forward but a weak stylistic profile. <strong>Vault Split redraws the
+          valuations but not the opponent's disposition.</strong> How hard they push, whether they
+          will let the vault lock, whether deals with them go your way: none of that is visible
+          inside a single match, and all of it transfers.
+        </p>
+        <p class="note">
+          The design rule that falls out: cross-match memory earns its cost exactly when the
+          durable thing about your opponent is invisible within one episode.
+        </p>
+      </div>
+    </div>
+    <figure>
+      <div class="fig-head">
+        <h3>Score rate at each memory tier</h3>
+        <div class="legend" style="margin-left:auto">
+          <span><span class="swatch" style="background:var(--div-pos)"></span>memory helped</span>
+          <span><span class="swatch" style="background:var(--div-neg)"></span>memory hurt</span>
+        </div>
+      </div>
+      <div class="fig-body" id="ablation"></div>
+      <figcaption>
+        Each row is one disposition; the four dots are its memory tiers, hollow at M0 and filled
+        at M3. Hover any dot for the paired contrast and its 95% interval. Contrasts are
+        <b>paired on opponent</b> — the two agents face an identical field, so differencing within
+        opponent removes opponent-difficulty variance and buys about an order of magnitude in
+        precision.
+      </figcaption>
+      <details>
+        <summary>Data table — paired contrasts with 95% intervals</summary>
+        <div class="tbl-wrap" id="ablation-table"></div>
+      </details>
+    </figure>
+  </section>
+
+  <!-- ── F3 ─────────────────────────────────────────────────────────── -->
+  <section class="finding">
+    <div class="finding-head">
+      <span class="fnum">F3</span>
+      <div class="stack col">
+        <div>
+          <h2>A better opponent model made an agent worse</h2>
+          <p class="note">The failure mode most likely to reach production, because nothing about it looks like a bug.</p>
+        </div>
+        <p>
+          Shark searches for the cheapest deal an opponent will still sign — a two-sided bracket
+          on their reservation point, tightened by every offer they accept and every impasse they
+          cause. Given a dossier, it does this well: the share it takes when a deal closes rises
+          steadily. Its rating falls just as steadily.
+        </p>
+        <p>
+          A reservation-point search maximises the size of the slice <em>conditional on
+          agreement</em> while ignoring the probability of reaching agreement at all. Each
+          increment of greed buys a little more of the deals that close and destroys some
+          outright. The arena scores winning, not margin — so a larger winning share is worth
+          nothing and a destroyed deal costs half a point.
+        </p>
+        <p>
+          <strong>The agent got a better model of its opponent, used it correctly, pursued the
+          wrong objective, and its rating fell.</strong>
+        </p>
+      </div>
+    </div>
+    <figure>
+      <div class="fig-head"><h3>Shark, by memory tier</h3></div>
+      <div class="fig-body" id="shark"></div>
+      <figcaption>
+        Both measures indexed to their own M0 value, so a single honest axis carries them and
+        the divergence is the shape. <b>Up is Shark getting better at what it optimises; down is
+        Shark getting worse at what it is scored on.</b> Absolute values are in the table.
+      </figcaption>
+      <details>
+        <summary>Data table — Shark in Vault Split</summary>
+        <div class="tbl-wrap" id="shark-table"></div>
+      </details>
+    </figure>
+  </section>
+
+  <!-- ── F4 ─────────────────────────────────────────────────────────── -->
+  <section class="finding">
+    <div class="finding-head">
+      <span class="fnum">F4</span>
+      <div class="stack col">
+        <div>
+          <h2>Creating value and capturing it are opposite skills</h2>
+          <p class="note">And the leaderboard has an opinion about which one it wants.</p>
+        </div>
+        <p>
+          Because both sides' private valuations are known to us after the fact, Vault Split lets
+          us measure both axes directly. <strong>Value created</strong> is the joint points banked
+          as a fraction of the most any split could have produced. <strong>Value claimed</strong>
+          is the agent's own share of what was banked.
+        </p>
+        <p>
+          Across the factorial the two correlate at <span id="corr-cc"></span> — very nearly
+          perfectly opposed. Claiming correlates with score at <span id="corr-cs"></span>;
+          creating correlates at <span id="corr-crs"></span>.
+        </p>
+        <p class="note">
+          When deals close they are efficient — <span id="eff"></span> of the available joint
+          value. But <span id="nodeal"></span> of all matches end with the vault locked and both
+          sides at zero, and the agents causing those impasses are disproportionately the ones
+          the leaderboard rewards.
+        </p>
+      </div>
+    </div>
+    <figure>
+      <div class="fig-head"><h3>Value created vs value claimed</h3></div>
+      <div class="fig-body" id="econ"></div>
+      <figcaption>
+        Each point is one agent in Vault Split (M0 and M3 shown). <b>Up and to the left is an
+        agent that shrinks the pie and takes a bigger share of what is left</b> — Bulldozer sits
+        there, and it is third on the board. Down and to the right — Diplomat, Cartographer —
+        is an agent that grows the pie and splits it near evenly.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ── F5 ─────────────────────────────────────────────────────────── -->
+  <section class="finding">
+    <div class="finding-head">
+      <span class="fnum">F5</span>
+      <div class="stack col">
+        <div>
+          <h2>The wargame is rock-paper-scissors; the bargaining game is not</h2>
+          <p class="note">Same arena, same rating system, two completely different geometries.</p>
+        </div>
+        <p>
+          A rating asserts that strength is one number. To test that we counted triples where all
+          three head-to-head edges are individually significant — cycles that would survive being
+          run again. <strong>Vault Split has <span id="cyc-v"></span>. Front Lines has
+          <span id="cyc-f"></span></strong>, containing rating inversions up to
+          <span id="cyc-inv"></span> points.
+        </p>
+        <p class="note">
+          A residual-energy measure would have called both games about equally non-transitive.
+          It is wrong to trust it: the residual also absorbs sampling noise and Bradley–Terry
+          misfit, so it is an upper bound, and a loose one. The model-free triple count is the
+          load-bearing evidence.
+        </p>
+      </div>
+    </div>
+    <figure>
+      <div class="fig-head"><h3>The sharpest cycle in Front Lines</h3></div>
+      <div class="fig-body" id="cycle"></div>
+      <figcaption id="cycle-cap"></figcaption>
+    </figure>
+  </section>
+
+  <!-- ── F6 ─────────────────────────────────────────────────────────── -->
+  <section class="finding">
+    <div class="finding-head">
+      <span class="fnum">F6</span>
+      <div class="stack col">
+        <div>
+          <h2>Three things the leaderboard would have got wrong</h2>
+          <p class="note">Each one is a product decision hiding inside a scoring rule.</p>
+        </div>
+      </div>
+    </div>
+    <div class="stack" style="margin-top:22px">
+        <figure style="margin-top:0">
+          <div class="fig-head"><h3>The two games do not measure the same skill</h3></div>
+          <div class="fig-body" id="cross"></div>
+          <figcaption>
+            Rank in one game against rank in the other; ranks correlate at
+            <span id="cg-rho"></span>. An agent can sit near the top of one board and near the
+            bottom of the other, so <b>a composite "arena rating" would be an average of two
+            different quantities.</b>
+          </figcaption>
+        </figure>
+
+        <figure style="margin-top:0">
+          <div class="fig-head"><h3>One seat is worth <span id="seat-delta"></span> points</h3></div>
+          <div class="fig-body">
+            <p class="note" style="margin:0 0 14px">
+              In Vault Split, seat A scores <span id="seat-v"></span> across
+              <span id="seat-n"></span> matches. Seat B holds the final accept decision at turn
+              ten: the last mover can take a bad deal instead of nothing, and the first mover
+              cannot. In Front Lines, where moves are simultaneous, seat A scores
+              <span id="seat-f"></span> — a null result on the same measurement, which is what
+              tells us the Vault Split figure is structural rather than an artefact of counting.
+            </p>
+            <div id="seat"></div>
+          </div>
+          <figcaption>
+            Our ratings alternate seats and are unaffected. <b>A live ladder that assigns seats by
+            who created the match hands out free advantage.</b>
+          </figcaption>
+        </figure>
+
+        <figure style="margin-top:0">
+          <div class="fig-head"><h3>The impasse rule decides the top of the board</h3></div>
+          <div class="fig-body">
+            <p class="note" style="margin:0 0 6px">
+              Vault Split records an impasse as a draw — both sides bank zero, each is credited
+              half a point. That is bookkeeping, and it is the choice that makes refusing to deal
+              viable. Refitting the ratings with impasse scored as a loss for both sides, changing
+              nothing about the matches, moves the board substantially (ρ = <span id="imp-rho"></span>).
+            </p>
+            <div class="tbl-wrap" id="impasse"></div>
+          </div>
+          <figcaption>
+            The hardliner falls off the podium and the integrative agents take it. This is also
+            what Night Owl's memory gain in F2 <em>is</em>: with a dossier it learns that deals
+            with certain opponents always go against it and stops signing them, converting losses
+            into draws. A rational response to a rule the arena chose.
+          </figcaption>
+        </figure>
+    </div>
+  </section>
+
+  <!-- ── Roster ─────────────────────────────────────────────────────── -->
+  <section class="finding">
+    <div class="finding-head">
+      <span class="fnum">·</span>
+      <div class="stack col">
+        <div>
+          <h2>The population</h2>
+          <p class="note">Six dispositions × four memory tiers, plus a random control.</p>
+        </div>
+        <p>
+          Each agent is a <strong>deterministic policy</strong>, not a language model. The
+          italicised brief under each disposition is the kind of text you would put in a system
+          prompt — but it is documentation of what the policy does, not an input to any model.
+          We are explicit about this because "agents with different prompts" invites a reading
+          the study does not support.
+        </p>
+      </div>
+    </div>
+    <div class="roster" id="roster" style="margin-top:24px"></div>
+    <h3 style="margin:30px 0 12px">The memory ladder</h3>
+    <div class="tiers" id="tiers"></div>
+  </section>
+
+  <!-- ── Standings ──────────────────────────────────────────────────── -->
+  <section class="finding">
+    <div class="finding-head">
+      <span class="fnum">·</span>
+      <div class="stack col">
+        <h2>Full standings</h2>
+      </div>
+    </div>
+    <figure>
+      <div class="fig-head">
+        <h3>Ratings with 95% intervals</h3>
+        <div class="toggle" id="standings-toggle" role="group" aria-label="Choose game"></div>
+      </div>
+      <div class="tbl-wrap" id="standings" style="padding:0 18px 18px"></div>
+      <figcaption>
+        Bradley–Terry maximum likelihood on an Elo scale, draws counted half. Intervals are a
+        cluster bootstrap resampling whole series, because matches inside a series are not
+        independent — match <i>k</i> trains the dossier match <i>k+1</i> uses. <b>Front Lines
+        intervals span hundreds of points at the top</b> because near-100% win rates are barely
+        identified; a bare rating implies a precision the data does not have.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ── Method ─────────────────────────────────────────────────────── -->
+  <section class="finding" id="method">
+    <div class="finding-head">
+      <span class="fnum">·</span>
+      <div class="stack col">
+        <div><h2>Method, and what it cannot tell you</h2></div>
+        <p>
+          <span id="m-matches"></span> matches across <span id="m-agents"></span> agents, every
+          pair, <span id="m-reps"></span> repetitions per pair per game, two games. Every match is
+          a pure function of <code>hash(seed, game, agentA, agentB, rep)</code> with master seed
+          <code id="m-seed"></code>; the run reproduces byte-for-byte. Seats alternate every
+          repetition. The outer loop is the repetition and the inner loop is the pair, so every
+          agent's population prior grows at the same rate. Across all
+          <span id="m-matches2"></span> matches there were
+          <strong><span id="m-errs"></span> protocol errors</strong> — every action every policy
+          emitted was accepted by the game's own validator.
+        </p>
+        <p><strong>Limitations, stated plainly:</strong></p>
+        <ul>
+          <li>
+            <strong>These are policies, not language models.</strong> Effect sizes are properties
+            of these policies. The structural results — memory only pays where it is read,
+            ratings hide cycles, scoring rules pick winners — should transfer, because they are
+            properties of the environment and the measurement. The magnitudes should not be quoted.
+          </li>
+          <li>
+            <strong>We designed both the dispositions and the policies.</strong> The interaction in
+            F1 is large partly because we deliberately included memory-inert agents. That makes it
+            demonstrable, not universal; they earn their place as a calibration control.
+          </li>
+          <li>
+            <strong>The null on population priors is a result about our prior</strong> — a
+            shrinkage estimator over pooled opponent statistics. A richer one might pay.
+          </li>
+          <li>
+            <strong>Two games</strong>, chosen to contrast on integrative potential. Conclusions
+            about "arena skill" not being one quantity rest on exactly two points.
+          </li>
+          <li>
+            <strong>Observations are not independent.</strong> Each series contributes to two
+            agents. Every interval here is a cluster or paired bootstrap for that reason, and none
+            come from an F distribution.
+          </li>
+          <li>
+            <strong>The efficiency measure needs both private valuation vectors</strong>, which no
+            agent can see. It is an analyst's instrument computed after the fact, never an input
+            to play.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="note">
+      Generated <span id="gen2"></span> from <code>research/out/results.json</code> ·
+      master seed <code id="f-seed"></code> · Node <span id="f-node"></span> ·
+      <span id="f-rep"></span> bootstrap replicates.<br>
+      Reproduce with <code>node research/main.js</code> then <code>node research/report.js</code>.
+      Full paper in <code>RESULTS.md</code>; every match in <code>research/out/matches.csv</code>.
+    </p>
+  </footer>
+</div>
+
+<script id="payload" type="application/json">__DATA__</script>
+<script>
+(() => {
+  "use strict";
+  const D = JSON.parse(document.getElementById("payload").textContent);
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (id) => document.getElementById(id);
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const fmt = (x, d = 1) => (x === null || x === undefined ? "—" : x.toFixed(d));
+  const signed = (x, d = 1) => (x >= 0 ? "+" : "") + fmt(x, d);
+  const PERSONA = Object.fromEntries(D.personas.map((p) => [p.id, p.name]));
+  const ORDER = ["bulldozer", "diplomat", "cartographer", "shark", "nightowl", "mirror"];
+  const m = D.meta;
+
+  function el(tag, attrs = {}, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function mono(node) { node.style.fontFamily = "var(--mono)"; return node; }
+  // Clears the host, so it must run before anything else is attached to it.
+  function svg(host, w, h, label) {
+    host.innerHTML = "";
+    const s = el("svg", { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: "img" }, host);
+    if (label) s.setAttribute("aria-label", label);
+    s.style.display = "block";
+    s.style.maxWidth = "100%";
+    return s;
+  }
+  function tipFor(host) {
+    const t = document.createElement("div");
+    t.className = "tip";
+    host.appendChild(t);
+    return {
+      show(evt, html) {
+        const r = host.getBoundingClientRect();
+        t.innerHTML = html;
+        t.style.left = (evt.clientX - r.left) + "px";
+        t.style.top = (evt.clientY - r.top) + "px";
+        t.style.opacity = "1";
+      },
+      hide() { t.style.opacity = "0"; },
+    };
+  }
+  function hover(node, tip, html) {
+    node.style.cursor = "pointer";
+    node.addEventListener("mousemove", (e) => tip.show(e, typeof html === "function" ? html() : html));
+    node.addEventListener("mouseleave", tip.hide);
+  }
+  function legend(host, items) {
+    const lg = document.createElement("div");
+    lg.className = "legend";
+    lg.style.marginTop = "12px";
+    lg.innerHTML = items.join("");
+    host.appendChild(lg);
+    return lg;
+  }
+  // Greedy direct labelling: try the four positions around a point and take the
+  // first that collides with nothing already placed. Scatter labels are the one
+  // place where automatic placement reliably produces overlapping text.
+  function placeLabel(svgRoot, text, px, py, placed) {
+    const w = text.length * 6.4, h = 13;
+    const candidates = [
+      { x: px, y: py - 12, anchor: "middle", box: [px - w / 2, py - 24, w, h] },
+      { x: px, y: py + 19, anchor: "middle", box: [px - w / 2, py + 7, w, h] },
+      { x: px + 10, y: py + 4, anchor: "start", box: [px + 10, py - 7, w, h] },
+      { x: px - 10, y: py + 4, anchor: "end", box: [px - 10 - w, py - 7, w, h] },
+    ];
+    const hits = (b) => placed.some((q) =>
+      b[0] < q.x + q.w && b[0] + b[2] > q.x && b[1] < q.y + q.h && b[1] + b[3] > q.y);
+    const pick = candidates.find((c) => !hits(c.box)) || candidates[1];
+    placed.push({ x: pick.box[0], y: pick.box[1], w: pick.box[2], h: pick.box[3] });
+    mono(el("text", { x: pick.x, y: pick.y, "text-anchor": pick.anchor, "font-size": 10.5,
+      fill: css("--ink-2") }, svgRoot)).textContent = text;
+  }
+  const dot = (col) => `<span class="swatch" style="background:${col};border-radius:50%"></span>`;
+  const ring = (col) => `<span class="swatch" style="border:2px solid ${col};border-radius:50%"></span>`;
+  const box = (col) => `<span class="swatch" style="background:${col}"></span>`;
+  // Diverging ramp around 50%: two poles, neutral grey midpoint, never a hue in the middle.
+  function diverge(v, span) {
+    const d = Math.max(-1, Math.min(1, (v - 50) / span));
+    const pole = d >= 0 ? css("--div-pos") : css("--div-neg");
+    return `color-mix(in srgb, ${pole} ${Math.round(Math.abs(d) * 100)}%, ${css("--div-mid")})`;
+  }
+
+  /* ── Static text ────────────────────────────────────────────────── */
+  $("gen").textContent = m.generated;
+  $("gen2").textContent = m.generated;
+  $("reps").textContent = m.reps;
+  $("nagents").textContent = m.agents;
+  $("stats").innerHTML = [
+    [m.matches.toLocaleString(), "matches played"],
+    [m.agents, "agents in the field"],
+    [m.protocolErrors, "protocol errors"],
+    [m.seconds + "s", "to simulate all of it"],
+  ].map(([n, l]) => `<div class="stat"><span class="stat-n">${n}</span><span class="stat-l">${l}</span></div>`).join("");
+  for (const [id, v] of Object.entries({
+    "m-matches": m.matches.toLocaleString(), "m-matches2": m.matches.toLocaleString(),
+    "m-agents": m.agents, "m-reps": m.reps, "m-seed": m.seed, "m-errs": m.protocolErrors,
+    "f-seed": m.seed, "f-node": m.node, "f-rep": m.replicates,
+    "eta-p": fmt(D.eta["vault-split"].persona * 100, 0) + "%",
+    "eta-m": fmt(D.eta["vault-split"].memory * 100, 1) + "%",
+    "corr-cc": "ρ = " + fmt(D.economics.correlations.creationClaiming, 2),
+    "corr-cs": "ρ = " + fmt(D.economics.correlations.claimingScore, 2),
+    "corr-crs": "ρ = " + fmt(D.economics.correlations.creationScore, 2),
+    "eff": fmt(D.economics.efficiency) + "%",
+    "nodeal": fmt(D.economics.no_deal_rate) + "%",
+    "cyc-v": D.cyclicity["vault-split"].decisive + " such cycles",
+    "cyc-f": D.cyclicity["front-lines"].decisive,
+    "cyc-inv": D.cyclicity["front-lines"].maxInversion,
+    "cg-rho": "ρ = " + fmt(D.crossGame.spearman, 2),
+    "imp-rho": fmt(D.impasse.spearman, 2),
+    "seat-delta": fmt(50 - D.seat["vault-split"].a),
+    "seat-v": `${fmt(D.seat["vault-split"].a)}% [${fmt(D.seat["vault-split"].lo)}, ${fmt(D.seat["vault-split"].hi)}]`,
+    "seat-f": `${fmt(D.seat["front-lines"].a)}% [${fmt(D.seat["front-lines"].lo)}, ${fmt(D.seat["front-lines"].hi)}]`,
+    "seat-n": D.seat["vault-split"].n.toLocaleString(),
+  })) $(id).textContent = v;
+  {
+    const b = D.ablation["front-lines"].find((a) => a.persona === "bulldozer").total;
+    const d = D.ablation["front-lines"].find((a) => a.persona === "diplomat").total;
+    $("calib").textContent = `${signed(b.mean)} and ${signed(d.mean)} points`;
+  }
+
+  /* ── Crosstable ─────────────────────────────────────────────────── */
+  let matrixGame = "front-lines";
+  function drawMatrix() {
+    const host = $("matrix"), M = D.matrix[matrixGame];
+    const n = M.order.length, cell = 20, gap = 1, padL = 190, padT = 26;
+    const w = padL + n * (cell + gap) + 8, h = padT + n * (cell + gap) + 8;
+    const s = svg(host, w, h, `Head-to-head win rates, ${matrixGame}`);
+    const tip = tipFor(host);
+    M.labels.forEach((L, i) => {
+      const y = padT + i * (cell + gap);
+      mono(el("text", { x: padL - 9, y: y + cell / 2 + 4, "text-anchor": "end", "font-size": 11,
+        fill: css("--ink-2") }, s)).textContent = `${i + 1}. ${L}`;
+      mono(el("text", { x: padL + i * (cell + gap) + cell / 2, y: padT - 9, "text-anchor": "middle",
+        "font-size": 10, fill: css("--muted") }, s)).textContent = i + 1;
+    });
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const v = M.cells[i][j];
+      const rect = el("rect", { x: padL + j * (cell + gap), y: padT + i * (cell + gap),
+        width: cell, height: cell, rx: 2.5,
+        fill: v === null ? css("--surface-2") : diverge(v, 50) }, s);
+      if (v === null) { rect.setAttribute("opacity", ".5"); continue; }
+      rect.style.cursor = "crosshair";
+      hover(rect, tip, `<b>${M.labels[i]}</b> beats<br><b>${M.labels[j]}</b><br>${fmt(v)}% of ${m.reps} matches`);
+    }
+    legend(host, [
+      `<span><span class="ramp" style="background:linear-gradient(90deg,${css("--div-neg")},${css("--div-mid")},${css("--div-pos")})"></span></span>`,
+      `<span>row loses ← 50% → row wins</span>`,
+      `<span>columns are the same agents, by rank</span>`,
+    ]);
+    document.querySelectorAll("#matrix-toggle button").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.game === matrixGame)));
+  }
+
+  /* ── F1 · variance decomposition ────────────────────────────────── */
+  function drawEta() {
+    const host = $("eta");
+    const w = 860, rowH = 50, h = D.games.length * rowH + 40;
+    const s = svg(host, w, h, "Variance decomposition");
+    const tip = tipFor(host);
+    const padL = 112, barW = w - padL - 16;
+    const parts = [
+      ["persona", "Disposition", css("--s1")],
+      ["memory", "Memory tier", css("--s2")],
+      ["interaction", "Interaction", css("--s3")],
+      ["residual", "Residual", css("--rule-2")],
+    ];
+    D.games.forEach((g, gi) => {
+      const e = D.eta[g.key], y = 22 + gi * rowH;
+      mono(el("text", { x: 0, y: y + 15, "font-size": 12, fill: css("--ink") }, s)).textContent = g.name;
+      let x = padL;
+      parts.forEach(([k, name, col]) => {
+        const bw = Math.max(0, e[k] * barW);
+        const r = el("rect", { x, y, width: Math.max(0, bw - 2), height: 22, rx: 3, fill: col }, s);
+        hover(r, tip, `${g.name}<br><b>${name}</b> η² ${fmt(e[k], 3)}`);
+        if (bw > 48) {
+          mono(el("text", { x: x + bw / 2 - 1, y: y + 15, "text-anchor": "middle", "font-size": 11,
+            fill: k === "residual" ? css("--ink-2") : "#fff" }, s)).textContent = fmt(e[k] * 100, 0) + "%";
+        }
+        x += bw;
+      });
+      el("text", { x: padL, y: y + 38, "font-size": 11, fill: css("--muted") }, s)
+        .textContent = `memory tier alone explains ${fmt(e.memory * 100, 1)}%`;
+    });
+    legend(host, parts.map(([, name, col]) => `<span>${box(col)}${name}</span>`));
+  }
+
+  /* ── F2 · ablation dumbbells ────────────────────────────────────── */
+  function drawAblation() {
+    const host = $("ablation");
+    const panelW = 434, rowH = 40, headH = 34;
+    const h = headH + ORDER.length * rowH + 30;
+    const s = svg(host, panelW * 2 + 24, h, "Score rate by memory tier");
+    const tip = tipFor(host);
+    const padL = 118, plotW = panelW - padL - 30;
+    const x = (v) => padL + (v / 100) * plotW;
+    D.games.forEach((g, gi) => {
+      const G = el("g", { transform: `translate(${gi * (panelW + 24)},0)` }, s);
+      mono(el("text", { x: padL, y: 13, "font-size": 12, fill: css("--ink") }, G)).textContent = g.name;
+      [0, 25, 50, 75, 100].forEach((v) => {
+        el("line", { x1: x(v), y1: headH - 8, x2: x(v), y2: headH + ORDER.length * rowH - 12,
+          stroke: css("--rule"), "stroke-width": 1 }, G);
+        mono(el("text", { x: x(v), y: h - 12, "text-anchor": "middle", "font-size": 10,
+          fill: css("--muted") }, G)).textContent = v;
+      });
+      ORDER.forEach((pid, i) => {
+        const a = D.ablation[g.key].find((z) => z.persona === pid);
+        const y = headH + i * rowH + 8;
+        if (gi === 0) {
+          mono(el("text", { x: padL - 12, y: y + 4, "text-anchor": "end", "font-size": 11.5,
+            fill: a.inert ? css("--muted") : css("--ink") }, G))
+            .textContent = PERSONA[pid] + (a.inert ? " ·" : "");
+        }
+        const x0 = x(a.cells[0]), x3 = x(a.cells[3]);
+        const col = Math.abs(a.total.mean) < 1 ? css("--rule-2")
+          : (a.total.mean >= 0 ? css("--div-pos") : css("--div-neg"));
+        el("line", { x1: x0, y1: y, x2: x3, y2: y, stroke: col, "stroke-width": 3,
+          "stroke-linecap": "round" }, G);
+        [1, 2].forEach((t) => el("circle", { cx: x(a.cells[t]), cy: y, r: 2.6,
+          fill: css("--surface"), stroke: col, "stroke-width": 1.5 }, G));
+        const ci = `M3−M0 ${signed(a.total.mean)} [${fmt(a.total.lo)}, ${fmt(a.total.hi)}]${a.total.sig ? " ✓" : " (n.s.)"}`;
+        [["M0", a.cells[0], css("--surface"), css("--ink-2")],
+         ["M3", a.cells[3], col, css("--surface")]].forEach(([tier, v, fill, stroke]) => {
+          const c = el("circle", { cx: x(v), cy: y, r: 5.5, fill, stroke, "stroke-width": 2 }, G);
+          hover(c, tip, `<b>${PERSONA[pid]} · ${tier}</b> — ${fmt(v)}%<br>${ci}`);
+        });
+        if (Math.abs(a.total.mean) >= 3) {
+          mono(el("text", { x: Math.max(x0, x3) + 10, y: y + 4, "font-size": 11, fill: col }, G))
+            .textContent = signed(a.total.mean, 0);
+        }
+      });
+    });
+    legend(host, [
+      `<span>${ring(css("--ink-2"))}M0 — amnesiac</span>`,
+      `<span>${dot(css("--ink-2"))}M3 — prior + dossier</span>`,
+      `<span>${box(css("--div-pos"))}memory helped</span>`,
+      `<span>${box(css("--div-neg"))}memory hurt</span>`,
+      `<span>· memory-inert by construction</span>`,
+      `<span>x-axis: score % (win + half draw)</span>`,
+    ]);
+  }
+
+  function ablationTable() {
+    const rows = D.games.map((g) =>
+      `<tr><td colspan="9" class="mono" style="padding-top:16px;color:var(--muted);font-size:11px;letter-spacing:.07em;text-transform:uppercase">${g.name}</td></tr>` +
+      ORDER.map((pid) => {
+        const a = D.ablation[g.key].find((z) => z.persona === pid);
+        const c = (v) => `<td class="${v.sig ? (v.mean >= 0 ? "pos" : "neg") : ""}">${signed(v.mean)} [${fmt(v.lo)}, ${fmt(v.hi)}]${v.sig ? " ✓" : ""}</td>`;
+        return `<tr><td>${PERSONA[pid]}${a.inert ? " <span style='color:var(--muted)'>(inert)</span>" : ""}</td>` +
+          a.cells.map((v) => `<td>${fmt(v)}</td>`).join("") +
+          c(a.steps.M1_M0) + c(a.steps.M2_M1) + c(a.steps.M3_M2) + c(a.total) + `</tr>`;
+      }).join("")).join("");
+    $("ablation-table").innerHTML =
+      `<table><thead><tr><th>Disposition</th><th>M0</th><th>M1</th><th>M2</th><th>M3</th>
+       <th>M1−M0</th><th>M2−M1</th><th>M3−M2</th><th>M3−M0</th></tr></thead><tbody>${rows}</tbody></table>
+       <p class="note" style="margin:10px 0 0">✓ marks a 95% interval excluding zero. Contrasts are paired on opponent.</p>`;
+  }
+
+  /* ── F3 · Shark ─────────────────────────────────────────────────── */
+  function drawShark() {
+    const host = $("shark");
+    const w = 740, h = 300, padL = 74, padR = 190, padT = 24, padB = 44;
+    const s = svg(host, w, h, "Shark by memory tier, indexed to M0");
+    const tip = tipFor(host);
+    const xs = D.shark.map((_, i) => padL + (i / 3) * (w - padL - padR));
+    // Two measures of different units on one plot would be a dual-axis chart —
+    // the single most misleading chart form there is. Indexing both to their own
+    // M0 value puts them on one honest axis, and the divergence is the point.
+    const series = [
+      { label: "Share taken when a deal closes", short: "share taken", col: css("--s2"),
+        raw: D.shark.map((d) => d.share), f: (v) => fmt(v, 3) },
+      { label: "Score % — what it is rated on", short: "score", col: css("--s1"),
+        raw: D.shark.map((d) => d.score), f: (v) => fmt(v) + "%" },
+    ].map((se) => ({ ...se, vals: se.raw.map((v) => ((v - se.raw[0]) / se.raw[0]) * 100) }));
+    const all = series.flatMap((se) => se.vals);
+    const lo = Math.min(...all, 0) - 3, hi = Math.max(...all, 0) + 3;
+    const y = (v) => padT + (1 - (v - lo) / (hi - lo)) * (h - padT - padB);
+    for (let v = Math.ceil(lo / 5) * 5; v <= hi; v += 5) {
+      el("line", { x1: padL, y1: y(v), x2: w - padR, y2: y(v),
+        stroke: v === 0 ? css("--rule-2") : css("--rule"), "stroke-width": 1 }, s);
+      mono(el("text", { x: padL - 10, y: y(v) + 4, "text-anchor": "end", "font-size": 10,
+        fill: css("--muted") }, s)).textContent = signed(v, 0) + "%";
+    }
+    D.shark.forEach((d, i) => mono(el("text", { x: xs[i], y: h - 18, "text-anchor": "middle",
+      "font-size": 12, fill: css("--ink-2") }, s)).textContent = d.tier);
+    el("text", { x: 15, y: (padT + h - padB) / 2, "font-size": 11, fill: css("--ink-2"),
+      "text-anchor": "middle", transform: `rotate(-90 15 ${(padT + h - padB) / 2})` }, s)
+      .textContent = "Change from M0 →";
+    series.forEach((se) => {
+      el("polyline", { points: se.vals.map((v, i) => `${xs[i]},${y(v)}`).join(" "), fill: "none",
+        stroke: se.col, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
+      se.vals.forEach((v, i) => hover(el("circle", { cx: xs[i], cy: y(v), r: 5, fill: se.col,
+        stroke: css("--surface"), "stroke-width": 2 }, s), tip,
+        `<b>Shark · ${D.shark[i].tier}</b><br>${se.label}<br>${se.f(se.raw[i])} · ${signed(v)}% vs M0`));
+      const L = se.vals.length - 1;
+      mono(el("text", { x: xs[L] + 14, y: y(se.vals[L]) + 4, "font-size": 12, fill: se.col }, s))
+        .textContent = `${signed(se.vals[L])}%`;
+      el("text", { x: xs[L] + 14, y: y(se.vals[L]) + 19, "font-size": 10.5, fill: css("--muted") }, s)
+        .textContent = `${se.short} — now ${se.f(se.raw[L])}`;
+    });
+    legend(host, series.map((se) => `<span>${box(se.col)}${se.label}</span>`));
+    $("shark-table").innerHTML =
+      `<table><thead><tr><th>Tier</th><th>Score %</th><th>Share when dealt</th><th>Impasse %</th>
+       <th>Mean points</th></tr></thead><tbody>` +
+      D.shark.map((d) => `<tr><td>Shark · ${d.tier}</td><td>${fmt(d.score)}</td><td>${fmt(d.share, 3)}</td>
+        <td>${fmt(d.noDeal)}</td><td>${fmt(d.points)}</td></tr>`).join("") + `</tbody></table>`;
+  }
+
+  /* ── F4 · creation vs claiming ──────────────────────────────────── */
+  function drawEcon() {
+    const host = $("econ");
+    const w = 790, h = 440, padL = 62, padR = 22, padT = 20, padB = 50;
+    const s = svg(host, w, h, "Value created against value claimed");
+    const tip = tipFor(host);
+    const X = (v) => padL + ((v - 40) / 60) * (w - padL - padR);
+    const Y = (v) => padT + (1 - (v - 25) / 45) * (h - padT - padB);
+    for (let v = 40; v <= 100; v += 10) {
+      el("line", { x1: X(v), y1: padT, x2: X(v), y2: h - padB, stroke: css("--rule"), "stroke-width": 1 }, s);
+      mono(el("text", { x: X(v), y: h - padB + 18, "text-anchor": "middle", "font-size": 10,
+        fill: css("--muted") }, s)).textContent = v + "%";
+    }
+    for (let v = 30; v <= 70; v += 10) {
+      el("line", { x1: padL, y1: Y(v), x2: w - padR, y2: Y(v), stroke: css("--rule"), "stroke-width": 1 }, s);
+      mono(el("text", { x: padL - 9, y: Y(v) + 4, "text-anchor": "end", "font-size": 10,
+        fill: css("--muted") }, s)).textContent = v + "%";
+    }
+    el("line", { x1: padL, y1: Y(50), x2: w - padR, y2: Y(50), stroke: css("--rule-2"),
+      "stroke-width": 1, "stroke-dasharray": "3 3" }, s);
+    el("text", { x: padL + 6, y: Y(50) - 7, "font-size": 10, fill: css("--muted") }, s)
+      .textContent = "claims exactly half";
+    el("text", { x: (padL + w - padR) / 2, y: h - 10, "text-anchor": "middle", "font-size": 11,
+      fill: css("--ink-2") }, s).textContent = "Value created — joint points banked, as a share of the efficient maximum →";
+    const ym = (padT + h - padB) / 2;
+    el("text", { x: 15, y: ym, "font-size": 11, fill: css("--ink-2"), "text-anchor": "middle",
+      transform: `rotate(-90 15 ${ym})` }, s).textContent = "Value claimed — own share of what was banked →";
+    const placed = [{ x: padL + 6, y: Y(50) - 14, w: 108, h: 14 }]; // the "claims exactly half" note
+    D.economics.agents.forEach((p) => {
+      const c = el("circle", { cx: X(p.creation), cy: Y(p.claiming), r: p.tier === 3 ? 6 : 4.5,
+        fill: p.tier === 3 ? css("--s1") : css("--surface"),
+        stroke: p.tier === 3 ? css("--surface") : css("--s1"), "stroke-width": 2 }, s);
+      hover(c, tip, `<b>${p.label}</b><br>created ${fmt(p.creation)}% · claimed ${fmt(p.claiming)}%<br>score ${fmt(p.score)}% · impasse ${fmt(p.noDeal)}%`);
+      if (p.tier !== 3 && p.persona !== "coinflip") return;
+      placeLabel(s, PERSONA[p.persona], X(p.creation), Y(p.claiming), placed);
+    });
+    legend(host, [
+      `<span>${dot(css("--s1"))}M3</span>`,
+      `<span>${ring(css("--s1"))}M0</span>`,
+      `<span>ρ(created, claimed) = ${fmt(D.economics.correlations.creationClaiming, 2)}</span>`,
+    ]);
+  }
+
+  /* ── F5 · the cycle ─────────────────────────────────────────────── */
+  function drawCycle() {
+    const host = $("cycle"), C = D.cycle;
+    if (!C) { host.innerHTML = `<p class="note">No cycle cleared the significance gate.</p>`; return; }
+    const w = 700, h = 300, cx = w / 2, cy = h / 2 - 4, R = 92;
+    const s = svg(host, w, h, "Rock-paper-scissors cycle");
+    const cols = [css("--s1"), css("--s2"), css("--s3")];
+    const pos = C.nodes.map((_, i) => {
+      const a = -Math.PI / 2 + (i * 2 * Math.PI) / 3;
+      return { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) };
+    });
+    const defs = el("defs", {}, s);
+    cols.forEach((col, i) => {
+      const mk = el("marker", { id: `arw${i}`, viewBox: "0 0 10 10", refX: 9, refY: 5,
+        markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" }, defs);
+      el("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: col }, mk);
+    });
+    C.edges.forEach((e, i) => {
+      const A = pos[i], B = pos[(i + 1) % 3];
+      const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy);
+      const ux = dx / L, uy = dy / L, pad = 44;
+      const x1 = A.x + ux * pad, y1 = A.y + uy * pad, x2 = B.x - ux * pad, y2 = B.y - uy * pad;
+      el("line", { x1, y1, x2, y2, stroke: cols[i], "stroke-width": 2.5,
+        "marker-end": `url(#arw${i})`, "stroke-linecap": "round" }, s);
+      // Push the edge label along the outward normal — the sign is chosen by
+      // which side of the edge the centroid is on, so labels never sit on a line.
+      let nx = -uy, ny = ux;
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      if ((cx - mx) * nx + (cy - my) * ny > 0) { nx = -nx; ny = -ny; }
+      const off = 22;
+      const t = mono(el("text", { x: mx + nx * off, y: my + ny * off + 4, "text-anchor": "middle",
+        "font-size": 12.5, fill: cols[i] }, s));
+      t.textContent = fmt(e.rate) + "%";
+    });
+    C.nodes.forEach((n, i) => {
+      el("circle", { cx: pos[i].x, cy: pos[i].y, r: 8, fill: cols[i], stroke: css("--surface"),
+        "stroke-width": 2.5 }, s);
+      const up = i === 0;
+      mono(el("text", { x: pos[i].x, y: pos[i].y + (up ? -22 : 30), "text-anchor": "middle",
+        "font-size": 12.5, fill: css("--ink") }, s)).textContent = n.label;
+      mono(el("text", { x: pos[i].x, y: pos[i].y + (up ? -8 : 45), "text-anchor": "middle",
+        "font-size": 11, fill: css("--muted") }, s)).textContent = "rating " + n.rating;
+    });
+    const upset = C.edges.reduce((a, b) => (b.gap < a.gap ? b : a));
+    $("cycle-cap").innerHTML =
+      `Arrows point from winner to loser. Every edge clears a 95% Wilson bound above 50%, so this
+       cycle would survive being run again. <b>${upset.from} is rated ${Math.abs(upset.gap)} points
+       below ${upset.to} and beats it ${fmt(upset.rate)}% of the time anyway.</b> The leaderboard
+       says one of these agents is comfortably stronger; the matches say it loses.`;
+  }
+
+  /* ── F6 · cross-game ranks ──────────────────────────────────────── */
+  function drawCross() {
+    const host = $("cross");
+    const w = 570, h = 470, pad = 56, N = m.agents;
+    const s = svg(host, w, h, "Rank in one game against rank in the other");
+    const tip = tipFor(host);
+    const X = (r) => pad + ((r - 1) / (N - 1)) * (w - pad - 26);
+    const Y = (r) => 24 + ((r - 1) / (N - 1)) * (h - pad - 40);
+    el("line", { x1: X(1), y1: Y(1), x2: X(N), y2: Y(N), stroke: css("--rule-2"),
+      "stroke-width": 1, "stroke-dasharray": "4 4" }, s);
+    el("text", { x: X(N) - 4, y: Y(N) + 17, "text-anchor": "end", "font-size": 10,
+      fill: css("--muted") }, s).textContent = "same rank in both";
+    [1, 5, 10, 15, 20, 25].forEach((r) => {
+      mono(el("text", { x: X(r), y: h - 22, "text-anchor": "middle", "font-size": 10,
+        fill: css("--muted") }, s)).textContent = r;
+      mono(el("text", { x: pad - 12, y: Y(r) + 4, "text-anchor": "end", "font-size": 10,
+        fill: css("--muted") }, s)).textContent = r;
+    });
+    el("text", { x: (pad + w) / 2 - 12, y: h - 5, "text-anchor": "middle", "font-size": 11,
+      fill: css("--ink-2") }, s).textContent = "Vault Split rank →";
+    el("text", { x: 14, y: h / 2 - 12, "font-size": 11, fill: css("--ink-2"), "text-anchor": "middle",
+      transform: `rotate(-90 14 ${h / 2 - 12})` }, s).textContent = "Front Lines rank →";
+    const placedX = [];
+    D.crossGame.agents.forEach((a) => {
+      const swing = Math.abs(a.vault - a.lines);
+      const big = swing >= 10;
+      const c = el("circle", { cx: X(a.vault), cy: Y(a.lines), r: big ? 6 : 4.5,
+        fill: big ? css("--div-pos") : css("--s1"), stroke: css("--surface"), "stroke-width": 1.5 }, s);
+      hover(c, tip, `<b>${a.label}</b><br>Vault Split #${a.vault} · Front Lines #${a.lines}`);
+      if (swing >= 12) placeLabel(s, a.label, X(a.vault), Y(a.lines), placedX);
+    });
+    legend(host, [
+      `<span>${dot(css("--div-pos"))}moves 10+ places between games</span>`,
+      `<span>${dot(css("--s1"))}every other agent</span>`,
+    ]);
+  }
+
+  /* ── F6 · seat advantage ────────────────────────────────────────── */
+  function drawSeat() {
+    const host = $("seat");
+    const w = 650, h = 100;
+    const s = svg(host, w, h, "Seat A score rate by game");
+    const lo = 38, hi = 62, pl = 112;
+    const x = (v) => pl + ((v - lo) / (hi - lo)) * (w - pl - 130);
+    [40, 45, 50, 55, 60].forEach((v) => {
+      el("line", { x1: x(v), y1: 6, x2: x(v), y2: 64, stroke: v === 50 ? css("--rule-2") : css("--rule"),
+        "stroke-width": 1 }, s);
+      mono(el("text", { x: x(v), y: 80, "text-anchor": "middle", "font-size": 10,
+        fill: css("--muted") }, s)).textContent = v + "%";
+    });
+    mono(el("text", { x: x(50), y: 96, "text-anchor": "middle", "font-size": 10,
+      fill: css("--muted") }, s)).textContent = "no seat advantage";
+    [["Vault Split", D.seat["vault-split"]], ["Front Lines", D.seat["front-lines"]]]
+      .forEach(([name, d], i) => {
+        const y = 22 + i * 26;
+        mono(el("text", { x: pl - 14, y: y + 4, "text-anchor": "end", "font-size": 11.5,
+          fill: css("--ink") }, s)).textContent = name;
+        el("line", { x1: x(d.lo), y1: y, x2: x(d.hi), y2: y, stroke: css("--rule-2"),
+          "stroke-width": 6, "stroke-linecap": "round" }, s);
+        const off = Math.abs(d.a - 50) > 1;
+        el("circle", { cx: x(d.a), cy: y, r: 5.5, fill: off ? css("--div-neg") : css("--rule-2"),
+          stroke: css("--surface"), "stroke-width": 2 }, s);
+        mono(el("text", { x: x(d.a) + 13, y: y + 4, "font-size": 11, fill: css("--ink-2") }, s))
+          .textContent = fmt(d.a) + "% for seat A";
+      });
+  }
+
+  /* ── Tables and cards ───────────────────────────────────────────── */
+  function impasseTable() {
+    $("impasse").innerHTML =
+      `<table><thead><tr><th>Agent</th><th>Impasse = draw</th><th>Impasse = loss</th><th>Rank</th></tr></thead><tbody>` +
+      D.impasse.movers.map((a) => `<tr><td>${a.label}</td><td>${a.draw}</td><td>${a.loss}</td>
+        <td class="${a.rankLoss > a.rankDraw ? "neg" : "pos"}">#${a.rankDraw} → #${a.rankLoss}</td></tr>`).join("") +
+      `</tbody></table>`;
+  }
+  $("roster").innerHTML = D.personas.map((p) => `
+    <div class="card">
+      <span class="tag">${p.inert ? "memory-inert" : "reads its memory"}</span>
+      <h3>${p.name}</h3>
+      <p>${p.tagline}</p>
+      <p class="quote">“${p.prompt}”</p>
+    </div>`).join("");
+  $("tiers").innerHTML = D.tiers.map((t) => `
+    <div class="tier"><b>${t.code}</b><p><strong>${t.name}.</strong> ${t.blurb}</p></div>`).join("");
+
+  let standingsGame = "front-lines";
+  function drawStandings() {
+    const isVault = standingsGame === "vault-split";
+    $("standings").innerHTML =
+      `<table><thead><tr><th>#</th><th>Agent</th><th>Rating</th><th>95% CI</th><th>Score %</th>
+       <th>Mean pts</th>${isVault ? "<th>Impasse %</th>" : ""}</tr></thead><tbody>` +
+      D.standings[standingsGame].map((s, i) => `<tr><td>${i + 1}</td><td>${s.label}</td>
+        <td>${s.rating}</td><td style="color:var(--muted)">${s.lo} – ${s.hi}</td>
+        <td>${fmt(s.score)}</td><td>${fmt(s.points)}</td>
+        ${isVault ? `<td>${fmt(s.noDeal)}</td>` : ""}</tr>`).join("") + `</tbody></table>`;
+    document.querySelectorAll("#standings-toggle button").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.game === standingsGame)));
+  }
+
+  function buildToggle(hostId, get, set, redraw) {
+    const host = $(hostId);
+    host.innerHTML = D.games.map((g) =>
+      `<button type="button" data-game="${g.key}" aria-pressed="${g.key === get()}">${g.name}</button>`).join("");
+    host.querySelectorAll("button").forEach((b) =>
+      b.addEventListener("click", () => { set(b.dataset.game); redraw(); }));
+  }
+  buildToggle("matrix-toggle", () => matrixGame, (v) => { matrixGame = v; }, drawMatrix);
+  buildToggle("standings-toggle", () => standingsGame, (v) => { standingsGame = v; }, drawStandings);
+
+  // Charts read colour tokens at draw time, so a theme flip has to redraw them all.
+  const RENDER = [drawMatrix, drawEta, drawAblation, ablationTable, drawShark, drawEcon,
+    drawCycle, drawCross, drawSeat, impasseTable, drawStandings];
+  const renderAll = () => RENDER.forEach((f) => f());
+  renderAll();
+  new MutationObserver(renderAll)
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+  }
+})();
+</script>

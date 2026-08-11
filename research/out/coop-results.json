@@ -1,0 +1,393 @@
+{
+  "meta": {
+    "runs": 8400,
+    "solo": 0.8333333333333334,
+    "reps": 40,
+    "seed": 20260807
+  },
+  "arms": [
+    {
+      "arm": "wide_channel",
+      "label": "Wider channel (2 → 4 items per message)",
+      "effect": {
+        "mean": 0.06722883597883643,
+        "lo": 0.06170552248677268,
+        "hi": 0.07261987433862481,
+        "n": 1680,
+        "sig": true
+      },
+      "mediators": [
+        {
+          "field": "disclosure",
+          "label": "information that had to cross actually crossing",
+          "from": 0.8210317460317441,
+          "to": 0.8525793650793628,
+          "d": {
+            "mean": 0.031547619047619005,
+            "lo": 0.021031746031746037,
+            "hi": 0.0419642857142857,
+            "n": 1680,
+            "sig": true
+          }
+        },
+        {
+          "field": "fullAgreement",
+          "label": "pairs settling every interface slot",
+          "from": 0.7851190476190476,
+          "to": 0.8363095238095238,
+          "d": {
+            "mean": 0.05119047619047619,
+            "lo": 0.029166666666666667,
+            "hi": 0.07261904761904762,
+            "n": 1680,
+            "sig": true
+          }
+        },
+        {
+          "field": "rework",
+          "label": "rework after building had started",
+          "from": 0.8166666666666667,
+          "to": 0.8422619047619048,
+          "d": {
+            "mean": 0.025595238095238095,
+            "lo": -0.01607142857142857,
+            "hi": 0.06727678571428564,
+            "n": 1680,
+            "sig": false
+          }
+        },
+        {
+          "field": "messages",
+          "label": "messages sent",
+          "from": 6.291071428571429,
+          "to": 3.9589285714285714,
+          "d": {
+            "mean": -2.3321428571428573,
+            "lo": -2.3892857142857142,
+            "hi": -2.2738095238095237,
+            "n": 1680,
+            "sig": true
+          }
+        }
+      ]
+    },
+    {
+      "arm": "structured",
+      "label": "Structured message schema (no dropped items)",
+      "effect": {
+        "mean": 0.031613756613757,
+        "lo": 0.027578538359788563,
+        "hi": 0.03568121693121722,
+        "n": 1680,
+        "sig": true
+      },
+      "mediators": [
+        {
+          "field": "disclosure",
+          "label": "information that had to cross actually crossing",
+          "from": 0.8210317460317441,
+          "to": 0.957539682539683,
+          "d": {
+            "mean": 0.13650793650793583,
+            "lo": 0.12757936507936468,
+            "hi": 0.14513888888888818,
+            "n": 1680,
+            "sig": true
+          }
+        },
+        {
+          "field": "fullAgreement",
+          "label": "pairs settling every interface slot",
+          "from": 0.7851190476190476,
+          "to": 0.8172619047619047,
+          "d": {
+            "mean": 0.03214285714285714,
+            "lo": 0.01130952380952381,
+            "hi": 0.05239583333333325,
+            "n": 1680,
+            "sig": true
+          }
+        },
+        {
+          "field": "rework",
+          "label": "rework after building had started",
+          "from": 0.8166666666666667,
+          "to": 0.8452380952380952,
+          "d": {
+            "mean": 0.02857142857142857,
+            "lo": -0.013705357142857142,
+            "hi": 0.07142857142857142,
+            "n": 1680,
+            "sig": false
+          }
+        },
+        {
+          "field": "messages",
+          "label": "messages sent",
+          "from": 6.291071428571429,
+          "to": 6.145833333333333,
+          "d": {
+            "mean": -0.14523809523809525,
+            "lo": -0.19583333333333333,
+            "hi": -0.09702380952380953,
+            "n": 1680,
+            "sig": true
+          }
+        }
+      ]
+    },
+    {
+      "arm": "shared_contract",
+      "label": "Shared contract artifact both sides can write",
+      "effect": {
+        "mean": 0.04629629629629648,
+        "lo": 0.04070767195767218,
+        "hi": 0.05132275132275162,
+        "n": 1680,
+        "sig": true
+      },
+      "mediators": [
+        {
+          "field": "disclosure",
+          "label": "information that had to cross actually crossing",
+          "from": 0.8210317460317441,
+          "to": 0.8300595238095231,
+          "d": {
+            "mean": 0.00902777777777775,
+            "lo": -0.0005977182539682587,
+            "hi": 0.019146825396825416,
+            "n": 1680,
+            "sig": false
+          }
+        },
+        {
+          "field": "fullAgreement",
+          "label": "pairs settling every interface slot",
+          "from": 0.7851190476190476,
+          "to": 0.8529761904761904,
+          "d": {
+            "mean": 0.06785714285714285,
+            "lo": 0.04523809523809524,
+            "hi": 0.08989583333333326,
+            "n": 1680,
+            "sig": true
+          }
+        },
+        {
+          "field": "rework",
+          "label": "rework after building had started",
+          "from": 0.8166666666666667,
+          "to": 1.0047619047619047,
+          "d": {
+            "mean": 0.1880952380952381,
+            "lo": 0.14345238095238094,
+            "hi": 0.2303720238095237,
+            "n": 1680,
+            "sig": true
+          }
+        },
+        {
+          "field": "messages",
+          "label": "messages sent",
+          "from": 6.291071428571429,
+          "to": 5.391666666666667,
+          "d": {
+            "mean": -0.8994047619047619,
+            "lo": -0.9732440476190476,
+            "hi": -0.8291517857142858,
+            "n": 1680,
+            "sig": true
+          }
+        }
+      ]
+    },
+    {
+      "arm": "contract_first",
+      "label": "Forced contract phase (no code for 2 rounds)",
+      "effect": {
+        "mean": 0.006514550264550252,
+        "lo": 0.002413194444444439,
+        "hi": 0.010946593915343918,
+        "n": 1680,
+        "sig": true
+      },
+      "mediators": [
+        {
+          "field": "disclosure",
+          "label": "information that had to cross actually crossing",
+          "from": 0.8210317460317441,
+          "to": 0.8427579365079345,
+          "d": {
+            "mean": 0.021726190476190486,
+            "lo": 0.011210317460317447,
+            "hi": 0.032142857142857154,
+            "n": 1680,
+            "sig": true
+          }
+        },
+        {
+          "field": "fullAgreement",
+          "label": "pairs settling every interface slot",
+          "from": 0.7851190476190476,
+          "to": 0.7875,
+          "d": {
+            "mean": 0.002380952380952381,
+            "lo": -0.019642857142857142,
+            "hi": 0.024404761904761905,
+            "n": 1680,
+            "sig": false
+          }
+        },
+        {
+          "field": "rework",
+          "label": "rework after building had started",
+          "from": 0.8166666666666667,
+          "to": 0.4142857142857143,
+          "d": {
+            "mean": -0.4023809523809524,
+            "lo": -0.44642857142857145,
+            "hi": -0.35773809523809524,
+            "n": 1680,
+            "sig": true
+          }
+        },
+        {
+          "field": "messages",
+          "label": "messages sent",
+          "from": 6.291071428571429,
+          "to": 6.6589285714285715,
+          "d": {
+            "mean": 0.3678571428571429,
+            "lo": 0.3196428571428571,
+            "hi": 0.41845238095238096,
+            "n": 1680,
+            "sig": true
+          }
+        }
+      ]
+    }
+  ],
+  "styles": [
+    {
+      "id": "builder",
+      "name": "Builder",
+      "effectiveness": 0.7763888888888881,
+      "surplus": -0.05694444444444439,
+      "disclosure": 0.8090277777777779,
+      "agreement": 0.49583333333333335,
+      "messages": 6.966666666666667
+    },
+    {
+      "id": "terse",
+      "name": "Terse",
+      "effectiveness": 0.7645833333333332,
+      "surplus": -0.0687499999999999,
+      "disclosure": 0.7743055555555556,
+      "agreement": 0.5333333333333333,
+      "messages": 7.15
+    },
+    {
+      "id": "broadcaster",
+      "name": "Broadcaster",
+      "effectiveness": 0.7060185185185185,
+      "surplus": -0.12731481481481488,
+      "disclosure": 0.8069444444444444,
+      "agreement": 0.6375,
+      "messages": 9.091666666666667
+    },
+    {
+      "id": "interrogator",
+      "name": "Interrogator",
+      "effectiveness": 0.6981481481481472,
+      "surplus": -0.13518518518518535,
+      "disclosure": 0.8263888888888891,
+      "agreement": 0.5958333333333333,
+      "messages": 8.866666666666667
+    },
+    {
+      "id": "grounder",
+      "name": "Grounder",
+      "effectiveness": 0.6925925925925925,
+      "surplus": -0.14074074074074067,
+      "disclosure": 0.7583333333333332,
+      "agreement": 0.6916666666666667,
+      "messages": 9.1125
+    },
+    {
+      "id": "architect",
+      "name": "Architect",
+      "effectiveness": 0.6872685185185187,
+      "surplus": -0.1460648148148148,
+      "disclosure": 0.7916666666666675,
+      "agreement": 0.5833333333333334,
+      "messages": 9.35
+    }
+  ],
+  "memory": {
+    "mean": 0.22096560846560856,
+    "lo": 0.21296296296296344,
+    "hi": 0.22956349206349214,
+    "n": 840,
+    "curve": {
+      "first": 0.03439153439153438,
+      "early": 0.23148148148148137,
+      "later": 0.22509448223733974
+    }
+  },
+  "mediation": {
+    "disclosure": -0.015749332694087875,
+    "fullAgreement": 0.39710885480149444,
+    "messages": -0.6870432272970431,
+    "rework": -0.013698798513434605
+  },
+  "deference": [
+    {
+      "a": "grounder",
+      "b": "grounder",
+      "why": "both defer",
+      "agreement": 0.675
+    },
+    {
+      "a": "architect",
+      "b": "architect",
+      "why": "neither defers",
+      "agreement": 0.425
+    },
+    {
+      "a": "grounder",
+      "b": "architect",
+      "why": "one defers, one holds",
+      "agreement": 0.725
+    },
+    {
+      "a": "grounder",
+      "b": "builder",
+      "why": "one defers, one silent",
+      "agreement": 0.65
+    }
+  ],
+  "surplus": {
+    "solo": 0.8333333333333334,
+    "m0": -0.11501322751322995,
+    "m2": 0.10595238095238879,
+    "best": 0.1088624338624421
+  },
+  "variance": {
+    "who": {
+      "eta": 0.017203034306687823,
+      "levels": 21
+    },
+    "arm": {
+      "eta": 0.039154845397277635,
+      "levels": 5
+    },
+    "tier": {
+      "eta": 0.5264932042632248,
+      "levels": 2
+    },
+    "how": {
+      "eta": 0.6155867049440961,
+      "levels": 10
+    }
+  }
+}

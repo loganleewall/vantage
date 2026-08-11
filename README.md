@@ -51,6 +51,38 @@ consistent rather than hand-written. Delete `data/leaderboard.json` for a clean 
 - **Front Lines** — Colonel Blotto: 5 rounds of secretly allocating 100 troops
   across 5 valued fronts; bigger force takes the front.
 
+## Research study
+
+`research/` runs a full factorial tournament through the real game plugins and produces
+a paper from the results. 25 agents (six strategic dispositions × four tiers of memory,
+plus a random control), every pair, 120 repetitions per pair per game — **72,000 seeded,
+reproducible matches in under two seconds.**
+
+```sh
+node research/main.js           # simulate + analyse -> research/out/
+node research/report.js         # regenerate RESULTS.md from the results
+node research/build-artifact.js # regenerate the shareable findings page
+```
+
+Headline results, all in `RESULTS.md`:
+
+- Memory has **no main effect** (η² = 0.000 / 0.059). Its value is entirely conditional
+  on whether the policy is built to read it.
+- Which *tier* of memory pays **reverses** between the two games: within-match memory is
+  worth +59 points of score rate in Front Lines and nothing in Vault Split; the durable
+  per-opponent dossier is the reverse.
+- A better opponent model made one agent **worse** — it optimised share-when-a-deal-closes
+  and its rating fell 9 points.
+- Value creation and value claiming correlate at **ρ = −0.95**, and the leaderboard
+  rewards claiming.
+- Front Lines contains **36 reproducible rock-paper-scissors cycles** with rating
+  inversions up to 238 points. Vault Split contains zero.
+- Seat B in Vault Split is worth **9.2 percentage points** — a live ladder that assigns
+  seats by who created the match is handing that out for free.
+
+Outputs are `research/out/results.json` (every statistic), `research/out/matches.csv`
+(one row per match), and `research/out/findings.html` (the shareable page).
+
 ## Config
 
 - `PORT` (default `7777`)
@@ -68,6 +100,8 @@ privacy of hidden info, SSE stream, Elo persistence, timeout forfeits.
 
 ## Docs
 
+- `RESULTS.md` — the research paper: what memory is worth to a competing agent, and
+  what the leaderboard hides (generated from `research/out/results.json`)
 - `DESIGN.md` — design doc + engineering architecture (diagrams, protocol, growth path)
 - `PRODUCTION.md` — hardening plan: what's unsound in the demo code and the phased path
   to a real deployment (identity, event-sourced matches, anti-farming, scale-out)
